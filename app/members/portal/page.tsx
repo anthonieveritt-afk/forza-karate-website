@@ -85,9 +85,6 @@ export default async function MembersPortalPage() {
             </div>
           </div>
 
-          {/* Awards won: always shown; only released certificates are listed */}
-          <AwardsWon awards={awardsData.awards} upcoming={awardsData.upcoming} />
-
           {/* Licence */}
           <LicenceCard
             licenceNumber={profile.licenceNumber}
@@ -164,6 +161,9 @@ export default async function MembersPortalPage() {
               </div>
             </div>
           )}
+
+          {/* Awards won: always shown; only released certificates are listed */}
+          <AwardsWon awards={awardsData.awards} upcoming={awardsData.upcoming} />
 
         </div>
       </MembersArea>
