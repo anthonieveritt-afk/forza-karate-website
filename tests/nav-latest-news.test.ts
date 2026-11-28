@@ -44,8 +44,8 @@ describe('Shorter grouped top navigation', () => {
 
     expect(byLabel['Gradings'].href).toBe('/gradings')
     expect(byLabel['Gradings'].children).toEqual([
-      { href: '/dojos/rayleigh', label: 'Rayleigh' },
-      { href: '/dojos/upminster', label: 'Upminster' },
+      { href: '/news?category=grading&dojo=rayleigh', label: 'Rayleigh' },
+      { href: '/news?category=grading&dojo=upminster', label: 'Upminster' },
     ])
 
     expect(byLabel['Latest News'].href).toBe('/news')

@@ -20,8 +20,8 @@ export type SiteNavItem = SiteNavLink & {
  * Sub-links without a dedicated page use the closest existing route:
  * - Club news → /news?category=club-news
  * - Competition → /news?category=competitions
- * - Gradings Rayleigh / Upminster → the dojo pages (no per-dojo grading
- *   page, anchor or filter exists on /gradings)
+ * - Gradings Rayleigh / Upminster → /news?category=grading&dojo=...
+ *   (grading posts mentioning that dojo; posts have no dojo field)
  */
 export const siteNavItems: SiteNavItem[] = [
   {
@@ -44,8 +44,8 @@ export const siteNavItems: SiteNavItem[] = [
     href: '/gradings',
     label: 'Gradings',
     children: [
-      { href: '/dojos/rayleigh', label: 'Rayleigh' },
-      { href: '/dojos/upminster', label: 'Upminster' },
+      { href: '/news?category=grading&dojo=rayleigh', label: 'Rayleigh' },
+      { href: '/news?category=grading&dojo=upminster', label: 'Upminster' },
     ],
   },
   { href: '/shop', label: 'Shop' },

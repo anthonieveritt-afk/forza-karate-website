@@ -1,23 +1,45 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { categoriesFromPosts, formatDate, cardThumbnail } from '@/lib/news'
-import { groupNewsCategories, newsCategoryHref } from '@/lib/news-category-groups'
+import {
+  categoriesFromPosts,
+  formatDate,
+  cardThumbnail,
+  parseDojoFilter,
+  isGradingNewsCategoryParam,
+  gradingNewsForDojo,
+  DOJO_FILTER_LABELS,
+} from '@/lib/news'
+import { groupNewsCategories, newsCategoryHref, newsListHref } from '@/lib/news-category-groups'
 import { getAllPosts } from '@/lib/honbu-news'
 import NewsCardImage from '@/components/news/NewsCardImage'
 import NewsCategoryNav from '@/components/news/NewsCategoryNav'
 
 export const revalidate = 300
 
-export const metadata: Metadata = {
-  title: 'News',
-  description: 'Latest news from Forza Karate Club — competition results, grading updates, and club announcements.',
-  alternates: { canonical: '/news' },
-}
+type NewsSearchParams = { category?: string; dojo?: string; page?: string }
 
 const PER_PAGE = 12
 
-export default async function NewsPage({ searchParams }: { searchParams: Promise<{ category?: string; page?: string }> }) {
+export async function generateMetadata({ searchParams }: { searchParams: Promise<NewsSearchParams> }): Promise<Metadata> {
+  const sp = await searchParams
+  const dojo = parseDojoFilter(sp.dojo)
+  if (dojo && isGradingNewsCategoryParam(sp.category)) {
+    const label = DOJO_FILTER_LABELS[dojo]
+    return {
+      title: `${label} grading news`,
+      description: `Grading news for the ${label} dojo at Forza Karate Club.`,
+      alternates: { canonical: newsListHref({ category: 'grading', dojo }) },
+    }
+  }
+  return {
+    title: 'News',
+    description: 'Latest news from Forza Karate Club — competition results, grading updates, and club announcements.',
+    alternates: { canonical: '/news' },
+  }
+}
+
+export default async function NewsPage({ searchParams }: { searchParams: Promise<NewsSearchParams> }) {
   const posts = await getAllPosts()
   const sp = await searchParams
   // Old duplicate WordPress category merged into 'preparation-training'.
@@ -25,14 +47,27 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
   if (sp.category && ALIASES[sp.category]) redirect(`/news?category=${ALIASES[sp.category]}${sp.page ? `&page=${sp.page}` : ''}`)
   const cats = categoriesFromPosts(posts)
   const groups = groupNewsCategories(cats)
-  const active = cats.find((c) => c.slug === sp.category)
-  const list = active ? posts.filter((p) => p.categories.some((c) => c.slug === active.slug)) : posts
+  const dojo = parseDojoFilter(sp.dojo)
+  const gradingDojoView = !!(dojo && isGradingNewsCategoryParam(sp.category))
+  const active = gradingDojoView ? undefined : cats.find((c) => c.slug === sp.category)
+  const list = gradingDojoView && dojo
+    ? gradingNewsForDojo(posts, dojo)
+    : active
+      ? posts.filter((p) => p.categories.some((c) => c.slug === active.slug))
+      : posts
   const pages = Math.max(1, Math.ceil(list.length / PER_PAGE))
   const page = Math.min(pages, Math.max(1, parseInt(sp.page ?? '1', 10) || 1))
   const shown = list.slice((page - 1) * PER_PAGE, page * PER_PAGE)
-  const href = (p: number, c = active?.slug) => newsCategoryHref(c, p)
+  const href = (p: number) =>
+    gradingDojoView && dojo
+      ? newsListHref({ category: 'grading', dojo, page: p })
+      : newsCategoryHref(active?.slug, p)
   const chip = (on: boolean) =>
     `px-4 py-1.5 rounded-full text-sm font-medium border transition-colors ${on ? 'bg-[#111111] text-white border-[#111111]' : 'bg-white text-gray-600 border-black/12 hover:border-black/25'}`
+  const heading = gradingDojoView && dojo ? `${DOJO_FILTER_LABELS[dojo]} grading news` : active ? active.name : 'News'
+  const intro = gradingDojoView && dojo
+    ? `Grading news for our ${DOJO_FILTER_LABELS[dojo]} dojo.`
+    : 'Club announcements, competition results, and updates from the dojo.'
 
   return (
     <div className="bg-white">
@@ -40,10 +75,10 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center gap-2 mb-6">
             <div className="w-8 h-0.5 bg-[#dc2626]" />
-            <span className="text-sm font-medium text-[#dc2626] uppercase tracking-wider">News</span>
+            <span className="text-sm font-medium text-[#dc2626] uppercase tracking-wider">{gradingDojoView ? 'Gradings' : 'News'}</span>
           </div>
-          <h1 className="text-4xl sm:text-5xl font-bold text-[#111111] mb-4">{active ? active.name : 'News'}</h1>
-          <p className="text-xl text-gray-500 max-w-2xl">Club announcements, competition results, and updates from the dojo.</p>
+          <h1 className="text-4xl sm:text-5xl font-bold text-[#111111] mb-4">{heading}</h1>
+          <p className="text-xl text-gray-500 max-w-2xl">{intro}</p>
         </div>
       </section>
 
@@ -67,6 +102,10 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
               </article>
             ))}
           </div>
+
+          {gradingDojoView && shown.length === 0 && (
+            <p className="text-gray-500">No grading news for this dojo yet.</p>
+          )}
 
           {pages > 1 && (
             <nav aria-label="Pagination" className="mt-12 flex items-center justify-center gap-2 flex-wrap text-sm">

@@ -137,10 +137,15 @@ export function groupNewsCategories(cats: NewsCategoryWithCount[]): NewsCategory
   return groups.filter((g) => g.categories.length > 0)
 }
 
-export function newsCategoryHref(slug?: string, page?: number) {
+export function newsListHref(opts?: { category?: string; dojo?: string; page?: number }) {
   const q = new URLSearchParams()
-  if (slug) q.set('category', slug)
-  if (page && page > 1) q.set('page', String(page))
+  if (opts?.category) q.set('category', opts.category)
+  if (opts?.dojo) q.set('dojo', opts.dojo)
+  if (opts?.page && opts.page > 1) q.set('page', String(opts.page))
   const s = q.toString()
   return s ? `/news?${s}` : '/news'
+}
+
+export function newsCategoryHref(slug?: string, page?: number) {
+  return newsListHref({ category: slug, page })
 }
