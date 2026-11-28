@@ -1,6 +1,11 @@
 'use server'
 
 import { emailConfigured, envAddresses, esc, oneLine, sendEmail } from '@/lib/email'
+import {
+  contactFormSecret,
+  contactMessageRejected,
+  enrolmentGuardDecision,
+} from '@/lib/contact-guard'
 
 export type ContactInput = {
   name: string
@@ -8,6 +13,7 @@ export type ContactInput = {
   phone?: string
   message: string
   website?: string // honeypot
+  formToken?: string
 }
 
 export type ContactResult = { success: true } | { success: false; error: string }
@@ -19,6 +25,14 @@ const s = (v: unknown, max = 200) => (typeof v === 'string' ? v.trim().slice(0, 
  * Sends a contact-form message to the club by email (Resend).
  * Env: RESEND_API_KEY, RESEND_FROM, CONTACT_TO_EMAIL (comma-separated allowed).
  * Reply-To is set to the sender so the club can just hit Reply.
+ *
+ * A filled honeypot, a submit faster than ~3s, or a forged timing token
+ * returns a fake success and does not send email. Messages with no letters
+ * or too many links are rejected with a visible error and are not sent.
+ * The timing token is an HMAC of a server-issued timestamp, signed with
+ * CLUB_HONBU_WEBHOOK_SECRET (or CRON_SECRET). If neither is set, the
+ * timing check is skipped so the form still works; honeypot and content
+ * checks still apply.
  *
  * Note: the old site publicly listed scott.nicholls@ for safeguarding; the previous
  * Next.js contact action used hello@. info@ appears only as a fallback on /join.
@@ -38,6 +52,30 @@ export async function sendContactMessage(input: ContactInput): Promise<ContactRe
   }
   if (message.length < 10) {
     return { success: false, error: 'Please write a short message (at least 10 characters).' }
+  }
+
+  const content = contactMessageRejected(message)
+  if (content === 'no_letters') {
+    return { success: false, error: 'Please write a short message in your own words.' }
+  }
+  if (content === 'too_many_links') {
+    return {
+      success: false,
+      error: `Please include fewer links in your message, or ${DIRECT.charAt(0).toLowerCase()}${DIRECT.slice(1)}`,
+    }
+  }
+
+  const secret = contactFormSecret()
+  if (secret) {
+    const decision = enrolmentGuardDecision({
+      honeypot: input?.website,
+      token: input?.formToken,
+      secret,
+    })
+    if (decision === 'silent_drop') return { success: true }
+    if (decision === 'refresh') {
+      return { success: false, error: 'Please refresh the page and try again.' }
+    }
   }
 
   const to = envAddresses('CONTACT_TO_EMAIL')

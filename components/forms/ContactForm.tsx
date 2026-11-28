@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { sendContactMessage } from '@/app/actions/contact'
 import { Button } from '@/components/ui/Button'
 
-export default function ContactForm() {
+export default function ContactForm({ formToken = '' }: { formToken?: string }) {
   const [status, setStatus] = useState<'idle' | 'loading' | 'ok' | 'err'>('idle')
   const [error, setError] = useState('')
 
@@ -19,10 +19,11 @@ export default function ContactForm() {
       phone: String(fd.get('phone') || ''),
       message: String(fd.get('message') || ''),
       website: String(fd.get('website') || ''),
+      formToken: String(fd.get('form_token') || ''),
     })
     if (result.success) {
-      setStatus('ok')
       e.currentTarget.reset()
+      setStatus('ok')
     } else {
       setStatus('err')
       setError(result.error)
@@ -46,12 +47,13 @@ export default function ContactForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4" noValidate>
-      {/* Honeypot — hidden from people */}
-      <div className="absolute -left-[9999px] opacity-0 h-0 w-0 overflow-hidden" aria-hidden="true">
+    <form method="post" onSubmit={onSubmit} className="relative space-y-4" noValidate>
+      {/* Honeypot — off-screen, not in the tab order, ignored by assistive tech */}
+      <div className="absolute left-[-10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
         <label htmlFor="website">Website</label>
         <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
+      <input type="hidden" name="form_token" value={formToken} />
 
       <div>
         <label htmlFor="name" className="block text-sm font-medium text-[#111111] mb-1.5">Name</label>
