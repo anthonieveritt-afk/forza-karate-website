@@ -1,0 +1,141 @@
+import { describe, it, expect } from 'vitest'
+import {
+  EVENTS,
+  TRAINING_13_PLUS_TITLE,
+  TRAINING_13_PLUS_IDS,
+  TRAINING_13_PLUS_HREF,
+  KATA_TRAINING_PREP_TITLE,
+  KATA_TRAINING_PREP_IDS,
+  KATA_TRAINING_PREP_HREF,
+  TRAINING_REGISTER_HREF,
+  getEventsByIds,
+  formatSessionLine,
+} from '../lib/events'
+import { membersEventLinks } from '../lib/members/links'
+
+function weekday(iso: string) {
+  return new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long' })
+}
+
+describe('Training (13 years plus) — placeholder title is one constant', () => {
+  const sessions = getEventsByIds(TRAINING_13_PLUS_IDS)
+
+  it('uses TRAINING_13_PLUS_TITLE on every 13+ session so the name is easy to change', () => {
+    expect(TRAINING_13_PLUS_TITLE).toBe('Training (13 years plus)')
+    expect(sessions).toHaveLength(3)
+    for (const ev of sessions) {
+      expect(ev.title).toBe(TRAINING_13_PLUS_TITLE)
+      expect(ev.eligibility).toBe('13 years+')
+      expect(ev.category).toBe('Coaching')
+      expect(ev.registrationHref).toBe(TRAINING_13_PLUS_HREF)
+      expect(ev.time).toBeTruthy()
+      expect(ev).not.toHaveProperty('dateEnd')
+      expect(JSON.stringify(ev).toLowerCase()).not.toMatch(/\bfree\b/)
+      expect(JSON.stringify(ev)).not.toMatch(/£/)
+    }
+  })
+
+  it('lists Sunday 20 December 2026 in Chingford at 2:00pm start', () => {
+    expect(sessions[0]).toMatchObject({
+      id: 't13-dec-2026',
+      date: '2026-12-20',
+      time: '2:00pm',
+      venue: 'Chingford',
+    })
+    expect(weekday('2026-12-20')).toBe('Sunday')
+    expect(formatSessionLine(sessions[0])).toBe('Sunday 20th December 2026 (Chingford) 2:00pm start')
+  })
+
+  it('lists Sunday 10 January 2027 in Rayleigh at 1:00pm start', () => {
+    expect(sessions[1]).toMatchObject({
+      id: 't13-jan-2027',
+      date: '2027-01-10',
+      time: '1:00pm',
+      venue: 'Rayleigh',
+    })
+    expect(weekday('2027-01-10')).toBe('Sunday')
+    expect(formatSessionLine(sessions[1])).toBe('Sunday 10th January 2027 (Rayleigh) 1:00pm start')
+  })
+
+  it('lists Sunday 14 February 2027 in Chigwell at 1:00pm start', () => {
+    expect(sessions[2]).toMatchObject({
+      id: 't13-feb-2027',
+      date: '2027-02-14',
+      time: '1:00pm',
+      venue: 'Chigwell',
+    })
+    expect(weekday('2027-02-14')).toBe('Sunday')
+    expect(formatSessionLine(sessions[2])).toBe('Sunday 14th February 2027 (Chigwell) 1:00pm start')
+  })
+})
+
+describe('Kata Training Preparation 2026/27', () => {
+  const sessions = getEventsByIds(KATA_TRAINING_PREP_IDS)
+
+  it('uses the official title and register link on every kata session', () => {
+    expect(KATA_TRAINING_PREP_TITLE).toBe('Kata Training Preparation 2026/27')
+    expect(TRAINING_REGISTER_HREF).toBe('https://f8s.co/21zc')
+    expect(sessions).toHaveLength(3)
+    for (const ev of sessions) {
+      expect(ev.title).toBe(KATA_TRAINING_PREP_TITLE)
+      expect(ev.eligibility).toBe('All ages')
+      expect(ev.category).toBe('Coaching')
+      expect(ev.registrationHref).toBe(KATA_TRAINING_PREP_HREF)
+      expect(ev).not.toHaveProperty('dateEnd')
+    }
+  })
+
+  it('updates the existing 5 December 2026 Chingford 3:00pm session rather than duplicating it', () => {
+    const dec = EVENTS.filter((e) => e.date === '2026-12-05' && e.time === '3:00pm' && e.venue === 'Chingford' && e.category === 'Coaching')
+    expect(dec).toHaveLength(1)
+    expect(dec[0].id).toBe('kata-dec')
+    expect(sessions[0]).toMatchObject({
+      id: 'kata-dec',
+      date: '2026-12-05',
+      time: '3:00pm',
+      venue: 'Chingford',
+    })
+    expect(weekday('2026-12-05')).toBe('Saturday')
+    expect(formatSessionLine(sessions[0])).toBe('Saturday 5th December 2026 (Chingford) 3:00pm start')
+  })
+
+  it('lists Saturday 9 January 2027 in Rayleigh at 3:00pm start', () => {
+    expect(sessions[1]).toMatchObject({
+      id: 'kata-jan-2027',
+      date: '2027-01-09',
+      time: '3:00pm',
+      venue: 'Rayleigh',
+    })
+    expect(weekday('2027-01-09')).toBe('Saturday')
+    expect(formatSessionLine(sessions[1])).toBe('Saturday 9th January 2027 (Rayleigh) 3:00pm start')
+  })
+
+  it('lists Saturday 6 February 2027 in Chigwell at 3:00pm start', () => {
+    expect(sessions[2]).toMatchObject({
+      id: 'kata-feb-2027',
+      date: '2027-02-06',
+      time: '3:00pm',
+      venue: 'Chigwell',
+    })
+    expect(weekday('2027-02-06')).toBe('Saturday')
+    expect(formatSessionLine(sessions[2])).toBe('Saturday 6th February 2027 (Chigwell) 3:00pm start')
+  })
+})
+
+describe('Members Events menu', () => {
+  it('links both series to the public Events page', () => {
+    expect(membersEventLinks).toEqual(
+      expect.arrayContaining([
+        { href: TRAINING_13_PLUS_HREF, label: TRAINING_13_PLUS_TITLE },
+        { href: KATA_TRAINING_PREP_HREF, label: KATA_TRAINING_PREP_TITLE },
+      ]),
+    )
+  })
+})
+
+describe('calendar ids stay unique', () => {
+  it('does not add a second event with a reused id', () => {
+    const ids = EVENTS.map((e) => e.id)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+})

@@ -20,6 +20,7 @@ const routes = [
   '/join',
   '/trial-class',
   '/calendar',
+  '/events',
   '/news',
   '/instructors',
   '/hall-of-fame',
