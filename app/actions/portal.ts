@@ -155,3 +155,22 @@ export async function getMemberLicenceSlipMeta(): Promise<LicenceSlipMeta | null
     return null
   }
 }
+
+/** Does the logged-in profile have a photo (private portal photo or the Forza Office one)? Plus the consent wording. */
+export async function getMemberPhotoStatus() {
+  const cookieStore = await cookies()
+  const token = cookieStore.get(COOKIE_NAME)?.value
+  if (!token) return null
+  try {
+    const res = await fetch(`${HONBU_API}/portal/photo/consent`, {
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(8000),
+    })
+    if (!res.ok) return null
+    const { parsePhotoStatus } = await import('@/lib/members/photo')
+    return parsePhotoStatus(await res.json())
+  } catch {
+    return null
+  }
+}
