@@ -37,9 +37,11 @@ describe('security headers', () => {
     const keys = SECURITY_HEADERS.map((h) => h.key)
     for (const k of ['Content-Security-Policy', 'X-Content-Type-Options', 'Referrer-Policy', 'Permissions-Policy', 'X-Frame-Options']) expect(keys).toContain(k)
   })
-  it('CSP still allows Stripe, GoCardless, Google Maps, YouTube, Meta Pixel, Vercel and Google Fonts', () => {
-    for (const host of ['https://js.stripe.com', 'https://checkout.stripe.com', 'https://pay.gocardless.com', 'https://maps.google.com', 'https://www.youtube-nocookie.com', 'https://connect.facebook.net', 'https://www.facebook.com', 'https://va.vercel-scripts.com', 'https://fonts.googleapis.com', 'https://fonts.gstatic.com', 'https://*.up.railway.app'])
+  it('CSP still allows Stripe, GoCardless, Google Maps, YouTube, Meta Pixel and Vercel, and does not need Google Fonts', () => {
+    for (const host of ['https://js.stripe.com', 'https://checkout.stripe.com', 'https://pay.gocardless.com', 'https://maps.google.com', 'https://www.youtube-nocookie.com', 'https://connect.facebook.net', 'https://www.facebook.com', 'https://va.vercel-scripts.com', 'https://*.up.railway.app'])
       expect(CONTENT_SECURITY_POLICY).toContain(host)
+    expect(CONTENT_SECURITY_POLICY).not.toContain('fonts.googleapis.com')
+    expect(CONTENT_SECURITY_POLICY).not.toContain('fonts.gstatic.com')
     expect(CONTENT_SECURITY_POLICY).toContain("frame-ancestors 'self'")
     expect(CONTENT_SECURITY_POLICY).toContain("object-src 'none'")
   })
@@ -153,5 +155,32 @@ describe('content fixes', () => {
   })
   it('never says free trial in the new pages', () => {
     for (const f of ['app/term-dates/page.tsx', 'app/cookie-policy/page.tsx', 'components/tracking/CookieBanner.tsx']) expect(read(f).toLowerCase()).not.toContain('free trial')
+  })
+})
+
+describe('Legal wording follow-up', () => {
+  it('cookie policy names Meta Platforms Ireland Ltd and verified 90-day Pixel cookie lifetimes', () => {
+    const p = read('app/cookie-policy/page.tsx')
+    expect(p).toContain('Meta Platforms Ireland Ltd. _fbp lasts up to 90 days; _fbc up to 90 days.')
+  })
+  it('fk_utm is described as kept for this visit only, matching sessionStorage in the tracking code', () => {
+    expect(read('lib/tracking.ts')).toContain("sessionStorage.setItem(STORE")
+    expect(read('lib/tracking.ts')).toContain("sessionStorage.getItem(STORE")
+    expect(read('app/cookie-policy/page.tsx')).toContain('Kept for this visit only')
+  })
+  it('join medical note and consent use Legal\'s UK GDPR wording', () => {
+    const join = read('app/join/page.tsx')
+    expect(join).toContain('Health information is special category personal data under UK GDPR.')
+    expect(join).not.toContain('Health information is sensitive personal data.')
+    expect(join).toContain('(and with emergency services if the student needs urgent care)')
+    expect(join).toContain('If you withdraw it, we may not be able to let the student train until we can confirm it is safe.')
+  })
+  it('self-hosts Inter with next/font and does not load fonts.googleapis.com', () => {
+    const layout = read('app/layout.tsx')
+    const css = read('app/globals.css')
+    expect(layout).toContain("from 'next/font/google'")
+    expect(layout).toMatch(/Inter\(\{/)
+    expect(css).not.toContain('fonts.googleapis.com')
+    expect(css).toContain('var(--font-inter)')
   })
 })

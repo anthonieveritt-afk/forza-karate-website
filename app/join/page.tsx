@@ -450,7 +450,7 @@ export default function JoinPage() {
               </div>
 
               <p id="medical-privacy" className="text-xs text-gray-500 -mt-2">
-                Health information is sensitive personal data. We use it only to keep the student safe in class. See our{' '}
+                Health information is special category personal data under UK GDPR. We use it only to keep the student safe in class. See our{' '}
                 <Link href="/privacy-policy" target="_blank" className="text-[#dc2626] underline underline-offset-2">privacy policy</Link>.
               </p>
 
@@ -467,8 +467,8 @@ export default function JoinPage() {
                   />
                   <span>
                     I consent to Forza Karate Club recording and using the medical information I have entered above, and sharing it with
-                    instructors and first aiders, so the student can train safely. If the student is under 18, I am their parent or
-                    guardian. I can withdraw this consent at any time by emailing hello@forzakarate.co.uk. {req}
+                    instructors and first aiders (and with emergency services if the student needs urgent care), so the student can train safely. If the student is under 18, I am their parent or
+                    guardian. I can withdraw this consent at any time by emailing hello@forzakarate.co.uk. If you withdraw it, we may not be able to let the student train until we can confirm it is safe. {req}
                   </span>
                 </label>
               )}

@@ -1,7 +1,7 @@
 // Security headers sent on every page (next.config.ts headers()).
 //
 // The CSP has to allow everything the site really uses: Stripe, GoCardless, Google Maps embeds, YouTube embeds,
-// Google Fonts, the Meta Pixel (only loads after cookie consent), Vercel Analytics (same), and Forza Club Honbu
+// the Meta Pixel (only loads after cookie consent), Vercel Analytics (same), and Forza Club Honbu
 // (Railway API and the Cloudflare R2 photo host). script-src keeps 'unsafe-inline' because Next.js writes inline
 // bootstrap scripts and a per-request nonce would force every page to render dynamically (no CDN caching).
 
@@ -14,8 +14,8 @@ const HONBU = 'https://*.up.railway.app https://office.forzakarate.co.uk'
 export const CSP_DIRECTIVES: Record<string, string> = {
   'default-src': "'self'",
   'script-src': `'self' 'unsafe-inline' ${FACEBOOK} ${VERCEL} ${GOCARDLESS} ${STRIPE}`,
-  'style-src': "'self' 'unsafe-inline' https://fonts.googleapis.com",
-  'font-src': "'self' data: https://fonts.gstatic.com",
+  'style-src': "'self' 'unsafe-inline'",
+  'font-src': "'self' data:",
   'img-src': "'self' data: blob: https:",
   'media-src': "'self' blob: https:",
   'connect-src': `'self' ${HONBU} https://*.forzakarate.co.uk ${FACEBOOK} ${VERCEL} ${GOCARDLESS} ${STRIPE} https://*.r2.dev https://vitals.vercel-insights.com`,

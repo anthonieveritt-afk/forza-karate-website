@@ -75,8 +75,8 @@ export default function CookiePolicyPage() {
                 <thead><tr><th className={th}>Service</th><th className={th}>What it does</th><th className={th}>Who</th></tr></thead>
                 <tbody>
                   <tr><td className={td}>Vercel Analytics</td><td className={td}>Counts page views and which pages are popular, so we can improve the site.</td><td className={td}>Vercel Inc.</td></tr>
-                  <tr><td className={td}>Meta Pixel (_fbp, _fbc cookies)</td><td className={td}>Tells Meta (Facebook and Instagram) when someone visits, views the trial page or starts booking a trial, so we can measure how well our adverts work. We do not send names or contact details to Meta.</td><td className={td}>Meta Platforms</td></tr>
-                  <tr><td className={td}>fk_utm (browser storage)</td><td className={td}>Remembers which advert or link brought you here, so we know which ones work.</td><td className={td}>Forza Karate Club</td></tr>
+                  <tr><td className={td}>Meta Pixel (_fbp, _fbc cookies)</td><td className={td}>Tells Meta (Facebook and Instagram) when someone visits, views the trial page or starts booking a trial, so we can measure how well our adverts work. We do not send names or contact details to Meta.</td><td className={td}>Meta Platforms Ireland Ltd. _fbp lasts up to 90 days; _fbc up to 90 days.</td></tr>
+                  <tr><td className={td}>fk_utm (browser storage)</td><td className={td}>Remembers which advert or link brought you here, so we know which ones work. Kept for this visit only.</td><td className={td}>Forza Karate Club</td></tr>
                 </tbody>
               </table>
             </div>
@@ -87,7 +87,7 @@ export default function CookiePolicyPage() {
             <h2 className={h2}>3. Content from other sites</h2>
             <ul className="list-disc pl-5 space-y-1">
               <li>Some pages show a <strong>Google map</strong> or a <strong>YouTube</strong> video. Those providers may set their own cookies when that content loads.</li>
-              <li>Our pages load their text font from <strong>Google Fonts</strong>, which means Google receives your IP address.</li>
+              <li>The site&apos;s text font is stored on this website, so your browser does not contact Google to load it.</li>
               <li>Payments are taken on <strong>Stripe</strong> and <strong>GoCardless</strong> pages, which have their own cookie and privacy policies.</li>
             </ul>
           </div>
