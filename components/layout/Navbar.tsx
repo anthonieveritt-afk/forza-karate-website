@@ -13,6 +13,7 @@ const navLinks = [
   { href: '/gradings', label: 'Gradings' },
   { href: '/team',     label: 'Team' },
   { href: '/gallery',  label: 'Gallery' },
+  { href: '/news',     label: 'Latest news' },
   { href: '/shop',     label: 'Shop' },
   { href: '/dojo-dash', label: 'Forza Game' },
   { href: '/downloads', label: 'Downloads' },
@@ -34,16 +35,16 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop nav */}
-          <nav className="hidden md:flex items-center gap-7">
+          <nav className="hidden xl:flex items-center gap-7 flex-nowrap">
             {navLinks.map(link => (
-              <Link key={link.href} href={link.href} className="text-sm font-medium text-gray-600 hover:text-[#111111] transition-colors">
+              <Link key={link.href} href={link.href} className="text-sm font-medium text-gray-600 hover:text-[#111111] transition-colors whitespace-nowrap">
                 {link.label}
               </Link>
             ))}
 
             {/* Members dropdown */}
             <div className="relative group">
-              <button className="flex items-center gap-1 text-sm font-medium text-gray-600 hover:text-[#111111] transition-colors">
+              <button className="flex items-center gap-1 text-sm font-medium text-gray-600 hover:text-[#111111] transition-colors whitespace-nowrap">
                 Members <ChevronDown className="h-3.5 w-3.5 mt-0.5" />
               </button>
               <div className="absolute top-full left-0 mt-2 w-56 bg-white border border-black/8 rounded-xl shadow-lg overflow-visible opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 z-50">
@@ -74,12 +75,12 @@ export default function Navbar() {
           </nav>
 
           {/* CTA */}
-          <div className="hidden md:block">
+          <div className="hidden xl:block">
             <Button asChild size="sm"><Link href="/trial-class">Book a Trial</Link></Button>
           </div>
 
           {/* Mobile toggle */}
-          <button className="md:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors" onClick={() => setOpen(!open)} aria-label="Toggle menu">
+          <button className="xl:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors" onClick={() => setOpen(!open)} aria-label="Toggle menu">
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
@@ -87,7 +88,7 @@ export default function Navbar() {
 
       {/* Mobile nav */}
       {open && (
-        <div className="md:hidden border-t border-black/8 bg-white">
+        <div className="xl:hidden border-t border-black/8 bg-white">
           <div className="px-4 py-4 flex flex-col gap-3">
             {navLinks.map(link => (
               <Link key={link.href} href={link.href} className="text-sm font-medium text-gray-600 hover:text-[#111111] py-1 transition-colors" onClick={() => setOpen(false)}>
