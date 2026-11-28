@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button'
 import { getEnrolmentToken, submitEnrolment, validateDiscountCode } from '@/app/actions/enrolment'
 import { HONEYPOT_FIELD } from '@/lib/enrolment-guard'
 import { saveJoinPrefill } from '@/lib/joinPrefill'
+import { UkDateOfBirthInput } from '@/components/UkDateOfBirthInput'
 
 const rayleighClasses = [
   'Tuesday 6:15–7pm — Ages 4–10 (all grades)',
@@ -44,6 +45,9 @@ const heardOptions = ['Google / Search', 'Social media', 'Friend or family', 'Sc
 export default function JoinPage() {
   const [dojo, setDojo] = useState('')
   const [dob, setDob] = useState('')
+  const [medical, setMedical] = useState('')
+  const [medicalConsent, setMedicalConsent] = useState(false)
+  const hasMedical = medical.trim().length > 0
   const [showExtra, setShowExtra] = useState(false)
   // Under 18 unless the date of birth says otherwise (most students are children).
   const isAdult = (() => { if (!dob) return false; const d = new Date(dob), n = new Date(); let a = n.getFullYear() - d.getFullYear(); if (n.getMonth() < d.getMonth() || (n.getMonth() === d.getMonth() && n.getDate() < d.getDate())) a--; return a >= 18 })()
@@ -92,6 +96,11 @@ export default function JoinPage() {
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setSubmitError('')
+    if (hasMedical && !medicalConsent) {
+      setSubmitError('Please tick the box to consent to us using the medical information you entered, or clear the medical notes.')
+      setStatus('error')
+      return
+    }
     setStatus('loading')
     const typedCode = discountInput.trim()
     if (typedCode && !discountApplied) {
@@ -128,6 +137,7 @@ export default function JoinPage() {
         emergencyPhone: g('emergencyPhone') || (isAdult ? '' : g('parentPhone')),
         emergencyRelationship: g('emergencyRelationship') || (isAdult ? '' : g('parentRelationship')),
         medicalConditions: g('medicalConditions') || undefined,
+        medicalConsent: hasMedical ? medicalConsent : undefined,
         dojo: g('dojo'),
         classTime: g('classTime'),
         currentBelt: g('currentBelt'),
@@ -169,6 +179,8 @@ export default function JoinPage() {
   const input = 'w-full h-11 px-4 rounded-xl border border-black/12 bg-white text-[#111111] text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#dc2626] focus:border-transparent transition'
   const label = 'block text-sm font-medium text-[#111111] mb-1.5'
   const req = <span className="text-[#dc2626]">*</span>
+  const dobBox = 'w-full h-11 px-2 rounded-xl border border-black/12 bg-white text-[#111111] text-base sm:text-sm text-center tabular-nums placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#dc2626] focus:border-transparent transition'
+  const dobFieldset = "min-w-0 [&>legend]:whitespace-nowrap [&>legend]:after:ml-1 [&>legend]:after:text-[#dc2626] [&>legend]:after:content-['*'] [&_label]:sr-only [&_.flex>div]:flex-1 [&_.flex>div:last-child]:flex-[1.6]"
   const sectionTitle = 'text-base font-bold text-[#111111] mb-4 pt-2 border-t border-black/6 mt-2'
 
   return (
@@ -274,8 +286,16 @@ export default function JoinPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className={label}>Date of birth {req}</label>
-                  <input name="dateOfBirth" type="date" required value={dob} onChange={e => setDob(e.target.value)} min="1900-01-01" max={new Date().toISOString().split('T')[0]} className={input} />
+                  {/* Day / Month / Year boxes (UK order). Submits YYYY-MM-DD, same as before. */}
+                  <UkDateOfBirthInput
+                    name="dateOfBirth"
+                    required
+                    legend="Date of birth"
+                    value={dob}
+                    onChange={setDob}
+                    inputClassName={dobBox}
+                    className={dobFieldset}
+                  />
                 </div>
                 <div>
                   <label className={label}>Gender</label>
@@ -424,10 +444,34 @@ export default function JoinPage() {
 
               <div>
                 <label className={label}>Medical conditions / notes <span className="text-gray-400 font-normal">(optional)</span></label>
-                <textarea name="medicalConditions" rows={3}
+                <textarea name="medicalConditions" rows={3} value={medical} onChange={e => setMedical(e.target.value)} aria-describedby="medical-privacy"
                   placeholder="Asthma, epilepsy, allergies, injuries, or anything else we should know..."
                   className="w-full px-4 py-3 rounded-xl border border-black/12 bg-white text-[#111111] text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#dc2626] focus:border-transparent transition resize-none" />
               </div>
+
+              <p id="medical-privacy" className="text-xs text-gray-500 -mt-2">
+                Health information is sensitive personal data. We use it only to keep the student safe in class. See our{' '}
+                <Link href="/privacy-policy" target="_blank" className="text-[#dc2626] underline underline-offset-2">privacy policy</Link>.
+              </p>
+
+              {/* Explicit consent, needed only when medical notes have been entered. */}
+              {hasMedical && (
+                <label className="flex items-start gap-3 rounded-xl border border-black/12 bg-[#fafaf9] p-4 text-sm text-[#111111] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    name="medicalConsent"
+                    required
+                    checked={medicalConsent}
+                    onChange={e => setMedicalConsent(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-[#dc2626]"
+                  />
+                  <span>
+                    I consent to Forza Karate Club recording and using the medical information I have entered above, and sharing it with
+                    instructors and first aiders, so the student can train safely. If the student is under 18, I am their parent or
+                    guardian. I can withdraw this consent at any time by emailing hello@forzakarate.co.uk. {req}
+                  </span>
+                </label>
+              )}
 
               {/* ── Training preferences ── */}
               <p className={sectionTitle}>Training preferences</p>
@@ -508,6 +552,11 @@ export default function JoinPage() {
                   {status === 'loading' ? 'Submitting…' : 'Submit enrolment'}
                   {status !== 'loading' && <ArrowRight className="h-4 w-4" />}
                 </Button>
+                <p className="text-xs text-gray-500 text-center mt-3">
+                  We use the details you give us to process your enrolment and run your membership. See our{' '}
+                  <Link href="/privacy-policy" target="_blank" className="text-[#dc2626] underline underline-offset-2">privacy policy</Link> and{' '}
+                  <Link href="/cookie-policy" target="_blank" className="text-[#dc2626] underline underline-offset-2">cookie policy</Link>.
+                </p>
                 <p className="text-xs text-gray-400 text-center mt-3">
                   We&apos;ll be in touch within 24 hours to confirm your enrolment and next steps.
                 </p>

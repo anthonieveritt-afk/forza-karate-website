@@ -104,7 +104,7 @@ export default function ClassesPage() {
       </section>
 
       {/* Fees note */}
-      <section className="bg-[#fafaf9] py-16 px-4 sm:px-6 lg:px-8">
+      <section id="fees" className="bg-[#fafaf9] py-16 px-4 sm:px-6 lg:px-8 scroll-mt-24">
         <div className="max-w-7xl mx-auto">
           <h2 className="text-xl font-bold text-[#111111] mb-3">Fees</h2>
           <p className="text-gray-500 leading-relaxed max-w-2xl">

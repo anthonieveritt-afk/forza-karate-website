@@ -44,6 +44,8 @@ export const HIDDEN_SLUGS = new Set([
   'jhka-3rd-open-championships-romford',
   '5-gold-at-the-jhka-invitational',
   'glasgow-inter-club-training-session',
+  // Old "September only" trial offer post (Aug 2024): out of date.
+  'free-trial-classes-at-forza-karate-club-september-only',
 ])
 
 /** JSON posts only (hidden slugs removed). Pages that merge Forza Club Honbu posts should use getAllPosts(). */

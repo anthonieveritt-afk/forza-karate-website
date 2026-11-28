@@ -20,12 +20,17 @@ export default function TrialClassForm() {
   const [errorMsg, setErrorMsg] = useState('')
   const [dob, setDob] = useState('')
   const [ageGroup, setAgeGroup] = useState('')
-  const [dojo, setDojo] = useState('')
+  const searchParams = useSearchParams()
+  // /trial-class?dojo=rayleigh|upminster pre-selects the dojo (links from the dojo pages).
+  const [dojo, setDojo] = useState(() => {
+    const d = searchParams.get('dojo')
+    return d === 'rayleigh' || d === 'upminster' ? d : ''
+  })
   const [sessionName, setSessionName] = useState('')
 
   useEffect(() => { track('ViewContent', { content_name: 'Trial class', content_category: 'trial' }) }, [])
 
-  const cancelled = useSearchParams().get('cancelled') === '1'
+  const cancelled = searchParams.get('cancelled') === '1'
 
   const classes = useMemo(() => {
     if (!ageGroup || !AGE_KEYS.includes(ageGroup as AgeGroupKey)) return []

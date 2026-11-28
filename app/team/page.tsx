@@ -56,7 +56,7 @@ const coaches = [
 ]
 
 const paraCoaches = [
-  { name: 'Claire Buss', grade: '2nd Kyu', role: 'Para Head Coach' },
+  { name: 'Claire Buss', grade: '1st Kyu', role: 'Para Head Coach' },
 ]
 
 export default function TeamPage() {

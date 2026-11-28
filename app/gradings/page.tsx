@@ -122,7 +122,7 @@ export default function GradingsPage() {
           </div>
           <h2 className="text-3xl font-bold text-[#111111] mb-4">Register for grading</h2>
           <p className="text-gray-500 mb-8">
-            Grading registration is available to Forza members. Log in to your members area to register.
+            Grading registration is available to Forza members. Log in to Forza Club Honbu to register.
           </p>
           <Button asChild size="lg">
             <Link href="/members">

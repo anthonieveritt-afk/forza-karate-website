@@ -12,6 +12,12 @@ const tracks = [
   { src: '/music/upbeat-back-in-the-80s.mp3', label: 'Back In The 80s' },
 ]
 
+/** Pages where the floating music player is not shown. */
+export function hidesMusicPlayer(pathname: string | null | undefined) {
+  const p = (pathname || '').replace(/\/+$/, '') || '/'
+  return ['/join', '/trial-class', '/contact'].some((x) => p === x || p.startsWith(x + '/'))
+}
+
 export default function MusicPlayer() {
   const [playing, setPlaying] = useState(false)
   const [trackIndex, setTrackIndex] = useState(0)
@@ -36,6 +42,16 @@ export default function MusicPlayer() {
     }
     setLoaded(true)
   }, [])
+
+  // Entering a form page stops the music; the controls come back (paused) on other pages.
+  const formPage = hidesMusicPlayer(pathname)
+  useEffect(() => {
+    if (!formPage) return
+    audioRef.current?.pause()
+    // Syncing UI state with the audio element we just paused.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPlaying(false)
+  }, [formPage])
 
   // When track changes while playing, switch source and continue
   useEffect(() => {
@@ -83,6 +99,9 @@ export default function MusicPlayer() {
 
   // Hide on the game page so it doesn't cover the game's touch controls
   if (pathname?.startsWith('/dojo-dash')) return null
+  // Hide on form pages (join, trial booking, contact) so it never covers a field or button.
+  // Keep the (silent) audio element mounted so the player state stays correct when the visitor leaves the page.
+  if (formPage) return <audio ref={audioRef} preload="none" />
 
   return (
     <>
