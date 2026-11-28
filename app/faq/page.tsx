@@ -106,18 +106,18 @@ const faqs: { group: string; items: Faq[] }[] = [
     ],
   },
   {
-    group: 'Members portal',
+    group: 'Forza Club Honbu (members portal)',
     items: [
       {
-        q: 'How do I use the portal?',
+        q: 'How do I use Forza Club Honbu?',
         text:
-          'Log in: go to forzakarate.co.uk/members, enter the email address you enrolled with and your password, then tap Enter members area. Use Forgot password? if you need a new one. Menu: tap the ☰ menu to reach My portal, Register to Grade and Renew your licence. Log out when you finish on a shared device. My portal shows your licence number and expiry date, with a green ACTIVE bar when your licence is current. Use Update my licence details to correct your details and Download licence certificate to save a copy. Belt journey: use View certificate or Download for each grade. To grade, open Register to Grade, fill in the form and tap Pay & register. Renewing: renew at forzakarate.co.uk/members/licence (this is separate from Update my licence details), then tap Pay for Licence to pay securely with Stripe. The fee is shown on the portal. Need help? If you cannot log in, have not received an email, your details are wrong or a certificate is missing, speak to your instructor or email sensei.everitt@forzakarate.co.uk. Stay safe: never share your password. The club will never ask for it by email or phone.',
+          'Log in: go to forzakarate.co.uk/members, enter the email address you enrolled with and your password, then tap Enter Forza Club Honbu. Use Forgot password? if you need a new one. Menu: tap the ☰ menu to reach My portal, Register to Grade and Renew your licence. Log out when you finish on a shared device. My portal shows your licence number and expiry date, with a green ACTIVE bar when your licence is current. Use Update my licence details to correct your details and Download licence certificate to save a copy. Belt journey: use View certificate or Download for each grade. To grade, open Register to Grade, fill in the form and tap Pay & register. Renewing: renew at forzakarate.co.uk/members/licence (this is separate from Update my licence details), then tap Pay for Licence to pay securely with Stripe. The fee is shown on the portal. Need help? If you cannot log in, have not received an email, your details are wrong or a certificate is missing, speak to your instructor or email sensei.everitt@forzakarate.co.uk. Stay safe: never share your password. The club will never ask for it by email or phone.',
         a: (
           <>
             <p className="font-semibold text-[#111111]">1. Log in</p>
             <p>
               Go to <Link href="/members" className={link}>forzakarate.co.uk/members</Link>, enter your email and password, then
-              tap <strong>Enter members area</strong>. Use the email address you gave when you enrolled. If you need a new
+              tap <strong>Enter Forza Club Honbu</strong>. Use the email address you gave when you enrolled. If you need a new
               password, tap <strong>Forgot password?</strong>
             </p>
             <p className="mt-4 font-semibold text-[#111111]">2. Find your way around</p>

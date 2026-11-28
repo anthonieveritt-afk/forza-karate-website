@@ -25,6 +25,8 @@ const routes = [
   '/hall-of-fame',
   '/safeguarding',
   '/privacy-policy',
+  '/cookie-policy',
+  '/term-dates',
   '/contact',
   '/downloads',
   '/faq',

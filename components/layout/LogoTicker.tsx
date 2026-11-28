@@ -30,6 +30,20 @@ const items = [...sponsors, ...sponsors, ...sponsors]
 
 function SponsorLogo({ s, index }: { s: typeof sponsors[0]; index: number }) {
   const [hovered, setHovered] = useState(false)
+  const linked = s.href !== '#'
+
+  // A sponsor with no website yet is shown as a plain logo, not a dead '#' link.
+  if (!linked) {
+    return (
+      <div
+        className="flex-shrink-0 flex items-center justify-center"
+        style={{ opacity: 0.55, position: 'relative' }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={s.logo} alt={s.name} style={{ height: '110px', width: 'auto', objectFit: 'contain', display: 'block' }} />
+      </div>
+    )
+  }
 
   return (
     <a

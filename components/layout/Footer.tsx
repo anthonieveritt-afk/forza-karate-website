@@ -1,5 +1,6 @@
 import type { SVGProps } from 'react'
 import Link from 'next/link'
+import CookieSettingsLink from '@/components/tracking/CookieSettingsLink'
 
 function IconInstagram(props: SVGProps<SVGSVGElement>) {
   return (
@@ -92,6 +93,9 @@ export default function Footer() {
               <li><Link href="/dojos/upminster" className="hover:text-white transition-colors">Upminster Dojo</Link></li>
               <li><Link href="/safeguarding" className="hover:text-white transition-colors">Safeguarding</Link></li>
               <li><Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
+              <li><Link href="/cookie-policy" className="hover:text-white transition-colors">Cookie Policy</Link></li>
+              <li><CookieSettingsLink className="hover:text-white transition-colors" /></li>
+              <li><Link href="/term-dates" className="hover:text-white transition-colors">Term dates</Link></li>
               <li><Link href="/downloads" className="hover:text-white transition-colors">Downloads</Link></li>
               <li><Link href="/faq" className="hover:text-white transition-colors">FAQ</Link></li>
               <li><Link href="/dojo-dash" className="hover:text-white transition-colors">Forza Game (learning game)</Link></li>

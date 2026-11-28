@@ -23,6 +23,8 @@ export interface EnrolmentData {
   emergencyPhone: string
   emergencyRelationship: string
   medicalConditions?: string
+  /** Explicit consent to use the medical notes. Required whenever medicalConditions is not empty. */
+  medicalConsent?: boolean
   dojo: string
   classTime: string
   currentBelt: string
@@ -76,6 +78,10 @@ export async function submitEnrolment(data: EnrolmentData): Promise<{ memberId: 
   }
   if (decision === 'refresh') {
     throw new Error('Please refresh the page and try again.')
+  }
+
+  if ((data.medicalConditions ?? '').trim() && data.medicalConsent !== true) {
+    throw new Error('Please tick the box to consent to us using the medical information you entered, or clear the medical notes.')
   }
 
   const enteredCode = normalizeJoinCode(data.discountCode)

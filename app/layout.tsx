@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { Inter } from 'next/font/google'
 import './globals.css'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
@@ -7,8 +8,17 @@ import MusicPlayer from '@/components/layout/MusicPlayer'
 import HideOnVotePoster from '@/components/layout/HideOnVotePoster'
 import { CartProvider } from '@/lib/cart-context'
 import { SITE_URL, orgSchema } from '@/lib/seo'
-import { Analytics } from '@vercel/analytics/next'
-import MetaPixel from '@/components/tracking/MetaPixel'
+import ConsentGatedTracking from '@/components/tracking/ConsentGatedTracking'
+import CookieBanner from '@/components/tracking/CookieBanner'
+
+
+// Inter is self-hosted by next/font (files served from this site at build time). Nothing is loaded from fonts.googleapis.com.
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  display: 'swap',
+  variable: '--font-inter',
+})
 
 // The site is light-only. 'light only' (the 'only' keyword) is required to opt out of
 // Safari 27.3 Adaptive Dark Mode and Chromium Auto Dark, which otherwise invert
@@ -54,22 +64,28 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en-GB" style={{ colorScheme: 'light only' }}>
-      <body className="min-h-screen flex flex-col">
+    <html lang="en-GB" className={inter.variable} style={{ colorScheme: 'light only' }}>
+      <body className={`${inter.className} min-h-screen flex flex-col`}>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-[#111111] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:outline-none focus:ring-2 focus:ring-[#dc2626]"
+        >
+          Skip to main content
+        </a>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }} />
         <CartProvider>
           <HideOnVotePoster>
             <Navbar />
           </HideOnVotePoster>
-          <main className="flex-1">{children}</main>
+          <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">{children}</main>
           <HideOnVotePoster>
             <LogoTicker />
             <Footer />
             <MusicPlayer />
           </HideOnVotePoster>
         </CartProvider>
-        <Analytics />
-        <MetaPixel />
+        <ConsentGatedTracking />
+        <CookieBanner />
       </body>
     </html>
   )

@@ -17,7 +17,7 @@ export default function PrivacyPolicyPage() {
             <span className="text-sm font-medium text-[#dc2626] uppercase tracking-wider">Legal</span>
           </div>
           <h1 className="text-5xl font-bold text-[#111111] mb-4">Privacy Policy</h1>
-          <p className="text-gray-500">Last updated: October 2026</p>
+          <p className="text-gray-500">Last updated: November 2026</p>
         </div>
       </section>
 
@@ -105,8 +105,11 @@ export default function PrivacyPolicyPage() {
             <div>
               <h2 className="text-xl font-bold text-[#111111] mb-3">8. Cookies</h2>
               <p>
-                Our website may use essential cookies to function correctly. We do not use tracking or
-                advertising cookies without your consent.
+                Our website uses essential cookies and browser storage to work (for example to keep you logged in to
+                Forza Club Honbu and to remember your shop basket). We only use Vercel Analytics and the Meta (Facebook)
+                Pixel if you click &quot;Accept all&quot; on our cookie banner, and nothing optional loads before then.
+                You can change your choice at any time using &quot;Cookie settings&quot; in the footer. For the full list,
+                see our <a href="/cookie-policy" className="text-[#dc2626] hover:underline">cookie policy</a>.
               </p>
             </div>
 

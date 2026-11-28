@@ -115,7 +115,7 @@ export default function CalendarPage() {
                   <div className="flex items-center gap-3">
                     <Calendar className="h-4 w-4 text-[#dc2626]" />
                     <span className="font-bold text-[#111111]">{month}</span>
-                    <span className="text-xs text-gray-400">{events.length} event{events.length !== 1 ? 's' : ''}</span>
+                    <span className="text-xs text-gray-400">{`${events.length} ${events.length === 1 ? 'event' : 'events'}`}</span>
                   </div>
                   {open ? <ChevronUp className="h-4 w-4 text-gray-400" /> : <ChevronDown className="h-4 w-4 text-gray-400" />}
                 </button>

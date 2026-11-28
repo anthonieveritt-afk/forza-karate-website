@@ -185,7 +185,7 @@ function LoginForm() {
         />
       </div>
       <Button type="submit" size="lg" className="w-full" disabled={loading}>
-        {loading ? 'Checking…' : 'Enter members area'}
+        {loading ? 'Checking…' : 'Enter Forza Club Honbu'}
       </Button>
       <button type="button" onClick={() => { setForgot(true); setError('') }} className="w-full text-sm text-gray-500 hover:text-[#111111] underline">
         Forgot password?
@@ -207,9 +207,9 @@ export default function MembersLoginPage() {
             <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#111111] mb-4">
               <Lock className="h-5 w-5 text-white" />
             </div>
-            <h1 className="text-2xl font-bold text-[#111111]">Members area</h1>
+            <h1 className="text-2xl font-bold text-[#111111]">Forza Club Honbu</h1>
             <p className="text-sm text-gray-500 mt-2">
-              Log in with your Forza email and password.
+              Log in to Forza Club Honbu with your Forza email and password.
             </p>
           </div>
 

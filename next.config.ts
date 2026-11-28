@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import { legacyRedirects, trailingSlashRedirect, withOptionalSlash } from "./redirects";
 import { FIKC_URL, INVITATIONAL_PATHS } from "./lib/members/links";
+import { SECURITY_HEADERS } from "./lib/security-headers";
 
 const nextConfig: NextConfig = {
   // Trailing slashes are handled in redirects() so old WordPress URLs (/page/) need one hop, not two.
@@ -25,6 +26,8 @@ const nextConfig: NextConfig = {
     // /admin stays reachable by direct URL for staff but is never indexed or linked.
     // Dojo Dash game assets: only Forza may iframe them (soft parent gate on /dojo-dash).
     return [
+      // Security headers on every page (CSP, nosniff, referrer, permissions, frame). Later entries below may add to or override these.
+      { source: '/:path*', headers: SECURITY_HEADERS },
       // (Vercel-CDN-Cache-Control is used because Vercel overrides Cache-Control on dynamic pages with no-store; browsers still get no-store.)
       // News list is a dynamic route (it reads ?category= and ?page=), so by default every visit, crawler hit
       // and bot ping ran a serverless function. Let Vercel's CDN keep each URL for a minute (stale copy allowed
@@ -57,6 +60,11 @@ const nextConfig: NextConfig = {
       // Syllabus hidden for now (temporary 307); code/content kept so it can come back.
       { source: '/members/syllabus', destination: '/gradings', permanent: false },
       { source: '/forza-syllabus-template.html', destination: '/gradings', permanent: false },
+      // Likely URLs people try: send them to the right page instead of a 404.
+      { source: '/timetable', destination: '/classes', permanent: true },
+      { source: '/pricing', destination: '/classes#fees', permanent: true },
+      { source: '/book', destination: '/trial-class', permanent: true },
+      { source: '/locations', destination: '/dojos', permanent: true },
       // The Invitational Cup now lives on the FIKC site.
       ...INVITATIONAL_PATHS.map((source) => ({ source, destination: FIKC_URL, permanent: true })),
       ].map(withOptionalSlash),
