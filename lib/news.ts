@@ -74,3 +74,39 @@ export function isGradingPost(p: NewsPost) {
 export function allCategories() {
   return categoriesFromPosts(allPosts)
 }
+
+export const DOJO_FILTERS = ['rayleigh', 'upminster'] as const
+export type DojoFilter = (typeof DOJO_FILTERS)[number]
+
+export const DOJO_FILTER_LABELS: Record<DojoFilter, string> = {
+  rayleigh: 'Rayleigh',
+  upminster: 'Upminster',
+}
+
+export function parseDojoFilter(value?: string | null): DojoFilter | undefined {
+  const v = value?.trim().toLowerCase()
+  return v === 'rayleigh' || v === 'upminster' ? v : undefined
+}
+
+/** `grading` is a real category slug; `gradings` is accepted as an alias for the dojo grading-news view. */
+export function isGradingNewsCategoryParam(value?: string | null) {
+  return value === 'grading' || value === 'gradings'
+}
+
+function searchablePostText(p: NewsPost) {
+  const body = (p.body || '').replace(/<[^>]+>/g, ' ')
+  return `${p.title} ${p.excerpt || ''} ${body}`
+}
+
+/** Posts have no dojo field, so use the dojo news category or a mention in the title, excerpt or body. */
+export function postMentionsDojo(p: NewsPost, dojo: DojoFilter) {
+  const cat = dojo === 'rayleigh' ? 'rayleigh-news' : 'upminster-news'
+  if (p.categories.some((c) => c.slug === cat)) return true
+  const text = searchablePostText(p)
+  if (dojo === 'rayleigh') return /\bRayleigh\b|\bRPS\b/i.test(text)
+  return /\bUpminster\b/i.test(text)
+}
+
+export function gradingNewsForDojo(posts: NewsPost[], dojo: DojoFilter) {
+  return posts.filter((p) => isGradingPost(p) && postMentionsDojo(p, dojo))
+}
