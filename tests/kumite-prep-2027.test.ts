@@ -1,52 +1,31 @@
 import { describe, it, expect } from 'vitest'
-import { EVENTS } from '../lib/events'
+import {
+  EVENTS,
+  KUMITE_U13_TITLE,
+  KUMITE_U13_IDS,
+  TRAINING_REGISTER_HREF,
+  getEventsByIds,
+} from '../lib/events'
 
-function weekday(iso: string) {
-  return new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long' })
-}
+describe('Kumite Training Preparation 2026/27 (under 13) — no leftover provisional entries', () => {
+  const sessions = getEventsByIds(KUMITE_U13_IDS)
 
-const PROVISIONAL = 'Session details are provisional and will be confirmed once the booking link is available.'
-
-describe('Kumite Training Preparation 2026/27 (12 years & below)', () => {
-  const dec = EVENTS.find((e) => e.id === 'kum-dec')
-  const jan = EVENTS.find((e) => e.id === 'kum-u12-jan-2027')
-  const feb = EVENTS.find((e) => e.id === 'kum-u12-feb-2027')
-
-  it('lists Sunday 20 December 2026 in Chingford at 2:00pm as bookable', () => {
-    expect(dec).toMatchObject({
-      title: 'Kumite Training Preparation',
-      date: '2026-12-20',
-      time: '2:00pm',
-      venue: 'Chingford',
-      eligibility: '12 years & below',
-      registrationHref: '/members/events/prep-training',
-    })
-    expect(weekday('2026-12-20')).toBe('Sunday')
+  it('keeps the existing kum-dec, January and February ids and points them at the shared register form', () => {
+    expect(sessions.map((e) => e.id)).toEqual(['kum-dec', 'kum-u12-jan-2027', 'kum-u12-feb-2027'])
+    for (const ev of sessions) {
+      expect(ev.title).toBe(KUMITE_U13_TITLE)
+      expect(ev.registrationHref).toBe(TRAINING_REGISTER_HREF)
+      expect(ev.notes).toBeUndefined()
+    }
   })
 
-  it('lists Sunday 10 January 2027 in Rayleigh at 11:00am as provisional, not yet bookable', () => {
-    expect(jan).toMatchObject({
-      title: 'Kumite Training Preparation',
-      date: '2027-01-10',
-      time: '11:00am',
-      venue: 'Rayleigh',
-      eligibility: '12 years & below',
-      notes: PROVISIONAL,
-    })
-    expect(jan?.registrationHref).toBeUndefined()
-    expect(weekday('2027-01-10')).toBe('Sunday')
-  })
-
-  it('lists Sunday 14 February 2027 in Chingford at 11:00am as provisional, not yet bookable', () => {
+  it('moves the 14 February 2027 under-13 session from Chingford to Chigwell', () => {
+    const feb = EVENTS.find((e) => e.id === 'kum-u12-feb-2027')
     expect(feb).toMatchObject({
-      title: 'Kumite Training Preparation',
       date: '2027-02-14',
       time: '11:00am',
-      venue: 'Chingford',
-      eligibility: '12 years & below',
-      notes: PROVISIONAL,
+      venue: 'Chigwell',
     })
-    expect(feb?.registrationHref).toBeUndefined()
-    expect(weekday('2027-02-14')).toBe('Sunday')
+    expect(EVENTS.filter((e) => e.id === 'kum-u12-feb-2027' && e.venue === 'Chingford')).toHaveLength(0)
   })
 })
