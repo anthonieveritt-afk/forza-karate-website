@@ -1,5 +1,7 @@
 import { redirect } from 'next/navigation'
-import { getMemberPortalData, getMemberLicenceSlipMeta, getMemberAwards } from '@/app/actions/portal'
+import { getMemberPortalData, getMemberLicenceSlipMeta, getMemberAwards, getMemberPhotoStatus } from '@/app/actions/portal'
+import ProfilePhoto from '@/components/members/ProfilePhoto'
+import PhotoPrompt from '@/components/members/PhotoPrompt'
 import { AwardsWon } from '@/components/members/AwardsWon'
 import MembersArea from '@/components/members/MembersArea'
 import { LicenceCard } from '@/components/members/LicenceCard'
@@ -46,7 +48,7 @@ export default async function MembersPortalPage() {
   if (!data) redirect('/members')
 
   const { profile, gradings, attendance, competitions, courses } = data
-  const [slip, awardsData] = await Promise.all([getMemberLicenceSlipMeta(), getMemberAwards()])
+  const [slip, awardsData, photoStatus] = await Promise.all([getMemberLicenceSlipMeta(), getMemberAwards(), getMemberPhotoStatus()])
 
   return (
     <div className="min-h-screen bg-[#fafaf9]">
@@ -55,34 +57,38 @@ export default async function MembersPortalPage() {
 
           {/* Profile card */}
           <div className="bg-white rounded-2xl border border-black/8 p-8 shadow-sm">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div>
-                <h1 className="text-2xl font-bold text-[#111111]">
-                  {profile.firstName} {profile.surname}
-                </h1>
-                <div className="flex items-center gap-3 mt-2 flex-wrap">
-                  {profile.currentBelt && (
-                    <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${beltBadgeClass(profile.currentBelt)}`}>
-                      {profile.currentBelt}
-                    </span>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-6">
+              <ProfilePhoto key={profile.id} firstName={profile.firstName} surname={profile.surname} status={photoStatus} />
+              <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                  <h1 className="text-2xl font-bold text-[#111111]">
+                    {profile.firstName} {profile.surname}
+                  </h1>
+                  <div className="flex items-center gap-3 mt-2 flex-wrap">
+                    {profile.currentBelt && (
+                      <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${beltBadgeClass(profile.currentBelt)}`}>
+                        {profile.currentBelt}
+                      </span>
+                    )}
+                    {profile.clubName && (
+                      <span className="text-sm text-gray-500">{profile.clubName}</span>
+                    )}
+                  </div>
+                </div>
+                <div className="text-sm text-gray-500 space-y-1 sm:text-right">
+                  {profile.licenceNumber && (
+                    <p>Licence: <span className="font-medium text-[#111111]">{profile.licenceNumber}</span></p>
                   )}
-                  {profile.clubName && (
-                    <span className="text-sm text-gray-500">{profile.clubName}</span>
+                  {profile.licenceExpiryDate && (
+                    <p>Expires: <span className="font-medium text-[#111111]">{formatDate(profile.licenceExpiryDate)}</span></p>
+                  )}
+                  {profile.joinedDate && (
+                    <p>Joined: <span className="font-medium text-[#111111]">{formatDate(profile.joinedDate)}</span></p>
                   )}
                 </div>
               </div>
-              <div className="text-sm text-gray-500 space-y-1 sm:text-right">
-                {profile.licenceNumber && (
-                  <p>Licence: <span className="font-medium text-[#111111]">{profile.licenceNumber}</span></p>
-                )}
-                {profile.licenceExpiryDate && (
-                  <p>Expires: <span className="font-medium text-[#111111]">{formatDate(profile.licenceExpiryDate)}</span></p>
-                )}
-                {profile.joinedDate && (
-                  <p>Joined: <span className="font-medium text-[#111111]">{formatDate(profile.joinedDate)}</span></p>
-                )}
-              </div>
             </div>
+            <PhotoPrompt firstName={profile.firstName} status={photoStatus} />
           </div>
 
           {/* Licence */}
