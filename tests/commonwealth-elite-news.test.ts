@@ -56,7 +56,7 @@ describe('Commonwealth Elite 2026 Male U21 −60kg news post', () => {
     expect(thumb.alt).toMatch(/England Commonwealth Championships shield badge/i)
     expect(thumb.contain).toBe(true)
 
-    const later = getPost('awards-evening-christmas-party-2026')!
+    const later = getPost('kobe-karate-world-championships-2026')!
     const laterThumb = cardThumbnail(later)!
     expect(laterThumb.src).toBe(later.image)
     expect(laterThumb.contain).toBe(false)

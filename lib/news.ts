@@ -36,6 +36,7 @@ export function cardThumbnail(p: NewsPost): NewsCardThumbnail | null {
 // Imported from the old WordPress site (public REST API), newest first.
 // Unpublished posts (Forza-only branding): kept in posts.json, hidden from listings, sitemap and pages.
 export const HIDDEN_SLUGS = new Set([
+  'awards-evening-christmas-party-2026',
   'jhka-summer-course-matt-rombeaux-kumite',
   'jhka-5th-open-championships-results',
   'jhka-5th-invitational-open-registrations-are-now-open',
