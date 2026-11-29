@@ -1,9 +1,11 @@
 import { existsSync, readFileSync, statSync } from 'fs'
 import { describe, expect, it } from 'vitest'
+
 describe('homepage trial box', () => {
   const hero = readFileSync('components/sections/Hero.tsx', 'utf8')
   const box = readFileSync('components/sections/TrialBox.tsx', 'utf8')
   const page = readFileSync('app/page.tsx', 'utf8')
+  const trialForm = readFileSync('components/forms/TrialClassForm.tsx', 'utf8')
 
   it('uses the agreed £10 trial copy and never says free trial', () => {
     expect(box).toContain("'Try a Karate Class'")
@@ -42,13 +44,39 @@ describe('homepage trial box', () => {
     expect(statSync('public/images/hero/trial-box-student-placeholder-ai.webp').size).toBeLessThan(80_000)
   })
 
-  it('puts the Forza claw logo on the option B box, with the cut-out hands in front', () => {
-    expect(box).toContain("src=\"/images/hero/forza-logo-white.webp\"")
+  it('puts the exact header logo on a white badge on option B, with the cut-out hands in front', () => {
+    expect(box).toContain('src="/forza-logo.webp"')
     expect(box).toContain('showLogo')
     expect(box).toContain('z-20')
     expect(box).toContain('z-10')
-    expect(existsSync('public/images/hero/forza-logo-white.webp')).toBe(true)
+    expect(box).toMatch(/bg-white rounded-xl/)
+    expect(existsSync('public/forza-logo.webp')).toBe(true)
+    expect(box).not.toContain('forza-logo-white')
     // Option A is the default and does not force the logo
     expect(box).toMatch(/if \(variant !== 'b'\)[\s\S]*return <BoxCard \/>/)
+  })
+
+  it('collects name, age, email and club on both options and prefills the trial-class form', () => {
+    expect(box).toContain('data-testid="trial-box-form"')
+    expect(box).toContain('name="parentName"')
+    expect(box).toContain('name="age"')
+    expect(box).toContain('name="email"')
+    expect(box).toContain('name="preferredDojo"')
+    expect(box).toContain('type="email"')
+    expect(box).toContain('type="number"')
+    expect(box).toContain('required')
+    expect(box).toContain('value="rayleigh"')
+    expect(box).toContain('value="upminster"')
+    expect(box).toContain('value="no-preference"')
+    expect(box).toContain('method="get"')
+    expect(box).toContain("action={href}")
+
+    expect(trialForm).toContain("params.get('parentName')")
+    expect(trialForm).toContain("params.get('email')")
+    expect(trialForm).toContain("params.get('age')")
+    expect(trialForm).toContain("params.get('preferredDojo')")
+    expect(trialForm).toContain('defaultValue={prefillName}')
+    expect(trialForm).toContain('defaultValue={prefillEmail}')
+    expect(trialForm).toContain('defaultValue={prefillAge}')
   })
 })

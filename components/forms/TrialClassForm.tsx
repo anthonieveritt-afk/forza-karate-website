@@ -15,17 +15,24 @@ const dobFieldset = "min-w-0 [&>legend]:whitespace-nowrap [&>legend]:after:ml-1 
 
 const AGE_KEYS: AgeGroupKey[] = ['ninjas', 'juniors', 'seniors', 'adult']
 
+const ALLOWED_DOJO = ['rayleigh', 'upminster', 'no-preference']
+
 export default function TrialClassForm() {
+  const params = useSearchParams()
+  const cancelled = params.get('cancelled') === '1'
+  const prefillName = params.get('parentName') || params.get('name') || ''
+  const prefillEmail = params.get('email') || ''
+  const prefillAge = params.get('age') || ''
+  const dojoFromQuery = params.get('preferredDojo') || params.get('dojo') || ''
+
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [errorMsg, setErrorMsg] = useState('')
   const [dob, setDob] = useState('')
   const [ageGroup, setAgeGroup] = useState('')
-  const [dojo, setDojo] = useState('')
+  const [dojo, setDojo] = useState(() => (ALLOWED_DOJO.includes(dojoFromQuery) ? dojoFromQuery : ''))
   const [sessionName, setSessionName] = useState('')
 
   useEffect(() => { track('ViewContent', { content_name: 'Trial class', content_category: 'trial' }) }, [])
-
-  const cancelled = useSearchParams().get('cancelled') === '1'
 
   const classes = useMemo(() => {
     if (!ageGroup || !AGE_KEYS.includes(ageGroup as AgeGroupKey)) return []
@@ -89,13 +96,13 @@ export default function TrialClassForm() {
           <label htmlFor="trial-parentName" className={lbl}>
             Your name <span className="text-[#dc2626]">*</span>
           </label>
-          <input id="trial-parentName" name="parentName" type="text" required autoComplete="name" placeholder="Jane Smith" className={input} />
+          <input id="trial-parentName" name="parentName" type="text" required autoComplete="name" placeholder="Jane Smith" className={input} defaultValue={prefillName} />
         </div>
         <div>
           <label htmlFor="trial-email" className={lbl}>
             Email <span className="text-[#dc2626]">*</span>
           </label>
-          <input id="trial-email" name="email" type="email" required autoComplete="email" placeholder="jane@example.com" className={input} />
+          <input id="trial-email" name="email" type="email" required autoComplete="email" placeholder="jane@example.com" className={input} defaultValue={prefillEmail} />
         </div>
 
         <div>
@@ -104,7 +111,7 @@ export default function TrialClassForm() {
         </div>
         <div>
           <label htmlFor="trial-age" className={lbl}>Their age</label>
-          <input id="trial-age" name="age" type="number" min="3" max="99" placeholder="e.g. 7" className={input} />
+          <input id="trial-age" name="age" type="number" min="3" max="99" placeholder="e.g. 7" className={input} defaultValue={prefillAge} />
         </div>
 
         <div>
