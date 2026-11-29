@@ -1,4 +1,4 @@
-import { KATA_TRAINING_PREP_HREF, KATA_TRAINING_PREP_TITLE, TRAINING_13_PLUS_HREF, TRAINING_13_PLUS_TITLE } from '../training-session-titles'
+import { KATA_TRAINING_PREP_HREF, KATA_TRAINING_PREP_TITLE, KUMITE_U13_HREF, KUMITE_U13_TITLE, TRAINING_13_PLUS_HREF, TRAINING_13_PLUS_TITLE } from '../training-session-titles'
 
 // One list of Members links, used by the site nav (Members menu) and the members sidebar,
 // so the two can never drift apart. Everything here except the login page needs a member login
@@ -28,8 +28,9 @@ export const FIKC_URL = 'https://www.fikc.co.uk'
 export const INVITATIONAL_PATHS = ['/register/invitational', '/members/events/invitational']
 
 export const membersEventLinks: MembersLink[] = [
-  { href: TRAINING_13_PLUS_HREF, label: TRAINING_13_PLUS_TITLE },
   { href: KATA_TRAINING_PREP_HREF, label: KATA_TRAINING_PREP_TITLE },
+  { href: KUMITE_U13_HREF, label: KUMITE_U13_TITLE },
+  { href: TRAINING_13_PLUS_HREF, label: TRAINING_13_PLUS_TITLE },
   { href: '/events/awards-christmas-2026', label: 'Awards Evening & Christmas Party' },
   { href: '/members/events/super-champs', label: 'Register for Super Champs' },
   { href: '/members/events/prep-training', label: 'Register for Preparation Training' },

@@ -1,8 +1,8 @@
 import {
   TRAINING_13_PLUS_TITLE,
   KATA_TRAINING_PREP_TITLE,
-  TRAINING_13_PLUS_HREF,
-  KATA_TRAINING_PREP_HREF,
+  KUMITE_U13_TITLE,
+  TRAINING_VENUE_ADDRESSES,
 } from './training-session-titles'
 
 export type EventCategory = 'Competition' | 'Coaching' | 'Super Champs' | 'Grading' | 'Para Karate' | 'Club Social'
@@ -14,6 +14,7 @@ export interface ClubEvent {
   dateEnd?: string    // ISO YYYY-MM-DD (end, multi-day)
   time?: string
   venue: string
+  venueAddress?: string
   category: EventCategory
   eligibility?: string
   notes?: string
@@ -26,15 +27,27 @@ export interface ClubEvent {
 export {
   TRAINING_13_PLUS_TITLE,
   KATA_TRAINING_PREP_TITLE,
+  KUMITE_U13_TITLE,
+  TRAINING_VENUE_ADDRESSES,
+}
+
+export {
   TRAINING_13_PLUS_HREF,
   KATA_TRAINING_PREP_HREF,
-}
+  KUMITE_U13_HREF,
+} from './training-session-titles'
 
 /** Shared booking form for the 2026/27 training sessions Anthoni supplied. */
 export const TRAINING_REGISTER_HREF = 'https://f8s.co/21zc'
 
-export const TRAINING_13_PLUS_IDS = ['t13-dec-2026', 't13-jan-2027', 't13-feb-2027'] as const
 export const KATA_TRAINING_PREP_IDS = ['kata-dec', 'kata-jan-2027', 'kata-feb-2027'] as const
+export const KUMITE_U13_IDS = ['kum-dec', 'kum-u12-jan-2027', 'kum-u12-feb-2027'] as const
+export const TRAINING_13_PLUS_IDS = ['t13-dec-2026', 't13-jan-2027', 't13-feb-2027'] as const
+
+function trainingVenue(place: 'Chingford' | 'Rayleigh' | 'Chigwell'): Pick<ClubEvent, 'venue' | 'venueAddress'> {
+  if (place === 'Chigwell') return { venue: 'Chigwell' }
+  return { venue: place, venueAddress: TRAINING_VENUE_ADDRESSES[place] }
+}
 
 export const EVENTS: ClubEvent[] = [
   // ── JANUARY ──
@@ -138,21 +151,21 @@ export const EVENTS: ClubEvent[] = [
   // ── DECEMBER ──
   { id: 'grad-dec-dl',  title: 'December Grading — Registration Deadline',    date: '2026-12-04', venue: 'Rayleigh & Upminster',                                  category: 'Grading',    notes: 'Belts awarded 14th–18th December', registrationHref: 'https://forzakarate.co.uk/grading/' },
   { id: 'sc-dec',       title: 'Saturday Super Champs',                        date: '2026-12-05', time: '2:00pm',  venue: 'Chingford',                            category: 'Super Champs' },
-  { id: 'kata-dec',     title: KATA_TRAINING_PREP_TITLE,                      date: '2026-12-05', time: '3:00pm',  venue: 'Chingford',                            category: 'Coaching',   eligibility: 'All ages', registrationHref: KATA_TRAINING_PREP_HREF },
+  { id: 'kata-dec',     title: KATA_TRAINING_PREP_TITLE,                      date: '2026-12-05', time: '3:00pm',  ...trainingVenue('Chingford'),                  category: 'Coaching',   eligibility: 'All ages', registrationHref: TRAINING_REGISTER_HREF },
   { id: 'grad-dec-w',   title: 'December Grading — Belts Awarded',            date: '2026-12-14', dateEnd: '2026-12-18', venue: 'Rayleigh & Upminster',           category: 'Grading' },
-  { id: 'kum-dec',      title: 'Kumite Training Preparation',                  date: '2026-12-20', time: '2:00pm',  venue: 'Chingford',                            category: 'Coaching',   eligibility: '12 years & below', registrationHref: '/members/events/prep-training' },
-  // Same date, time and venue as kum-dec (12 years & below) — listed as Anthoni supplied it.
-  { id: 't13-dec-2026', title: TRAINING_13_PLUS_TITLE,                         date: '2026-12-20', time: '2:00pm',  venue: 'Chingford',                            category: 'Coaching',   eligibility: '13 years+', registrationHref: TRAINING_13_PLUS_HREF },
+  { id: 'kum-dec',      title: KUMITE_U13_TITLE,                               date: '2026-12-20', time: '2:00pm',  ...trainingVenue('Chingford'),                  category: 'Coaching',   eligibility: 'Under 13, 12 years and below', registrationHref: TRAINING_REGISTER_HREF },
+  // Same date, time and venue as kum-dec — both kumite groups share this 2:00pm Chingford slot.
+  { id: 't13-dec-2026', title: TRAINING_13_PLUS_TITLE,                         date: '2026-12-20', time: '2:00pm',  ...trainingVenue('Chingford'),                  category: 'Coaching',   eligibility: '13 years plus', registrationHref: TRAINING_REGISTER_HREF },
 
   // ── JANUARY 2027 ──
-  { id: 'kata-jan-2027',    title: KATA_TRAINING_PREP_TITLE, date: '2027-01-09', time: '3:00pm', venue: 'Rayleigh', category: 'Coaching', eligibility: 'All ages', registrationHref: KATA_TRAINING_PREP_HREF },
-  { id: 'kum-u12-jan-2027', title: 'Kumite Training Preparation', date: '2027-01-10', time: '11:00am', venue: 'Rayleigh',  category: 'Coaching', eligibility: '12 years & below', notes: 'Session details are provisional and will be confirmed once the booking link is available.' },
-  { id: 't13-jan-2027',     title: TRAINING_13_PLUS_TITLE, date: '2027-01-10', time: '1:00pm', venue: 'Rayleigh', category: 'Coaching', eligibility: '13 years+', registrationHref: TRAINING_13_PLUS_HREF },
+  { id: 'kata-jan-2027',    title: KATA_TRAINING_PREP_TITLE, date: '2027-01-09', time: '3:00pm', ...trainingVenue('Rayleigh'), category: 'Coaching', eligibility: 'All ages', registrationHref: TRAINING_REGISTER_HREF },
+  { id: 'kum-u12-jan-2027', title: KUMITE_U13_TITLE, date: '2027-01-10', time: '11:00am', ...trainingVenue('Rayleigh'), category: 'Coaching', eligibility: 'Under 13, 12 years and below', registrationHref: TRAINING_REGISTER_HREF },
+  { id: 't13-jan-2027',     title: TRAINING_13_PLUS_TITLE, date: '2027-01-10', time: '1:00pm', ...trainingVenue('Rayleigh'), category: 'Coaching', eligibility: '13 years plus', registrationHref: TRAINING_REGISTER_HREF },
 
   // ── FEBRUARY 2027 ──
-  { id: 'kata-feb-2027',    title: KATA_TRAINING_PREP_TITLE, date: '2027-02-06', time: '3:00pm', venue: 'Chigwell', category: 'Coaching', eligibility: 'All ages', registrationHref: KATA_TRAINING_PREP_HREF },
-  { id: 'kum-u12-feb-2027', title: 'Kumite Training Preparation', date: '2027-02-14', time: '11:00am', venue: 'Chingford', category: 'Coaching', eligibility: '12 years & below', notes: 'Session details are provisional and will be confirmed once the booking link is available.' },
-  { id: 't13-feb-2027',     title: TRAINING_13_PLUS_TITLE, date: '2027-02-14', time: '1:00pm', venue: 'Chigwell', category: 'Coaching', eligibility: '13 years+', registrationHref: TRAINING_13_PLUS_HREF },
+  { id: 'kata-feb-2027',    title: KATA_TRAINING_PREP_TITLE, date: '2027-02-06', time: '3:00pm', ...trainingVenue('Chigwell'), category: 'Coaching', eligibility: 'All ages', registrationHref: TRAINING_REGISTER_HREF },
+  { id: 'kum-u12-feb-2027', title: KUMITE_U13_TITLE, date: '2027-02-14', time: '11:00am', ...trainingVenue('Chigwell'), category: 'Coaching', eligibility: 'Under 13, 12 years and below', registrationHref: TRAINING_REGISTER_HREF },
+  { id: 't13-feb-2027',     title: TRAINING_13_PLUS_TITLE, date: '2027-02-14', time: '1:00pm', ...trainingVenue('Chigwell'), category: 'Coaching', eligibility: '13 years plus', registrationHref: TRAINING_REGISTER_HREF },
 ]
 
 
@@ -214,5 +227,10 @@ export function formatSessionLine(ev: ClubEvent): string {
   const day = ordinal(d.getDate())
   const time = ev.time ? ` ${ev.time} start` : ''
   return `${weekday} ${day} ${month} ${year} (${ev.venue})${time}`
+}
+
+/** Venue name, plus the street address when we have one. */
+export function formatVenueLine(ev: ClubEvent): string {
+  return ev.venueAddress ? `${ev.venue} — ${ev.venueAddress}` : ev.venue
 }
 

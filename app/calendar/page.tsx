@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
 import { Calendar, MapPin, Clock, ExternalLink, ChevronDown, ChevronUp } from 'lucide-react'
-import { EVENTS, CATEGORY_COLOURS, formatEventDate, groupByMonth, type EventCategory } from '@/lib/events'
+import { EVENTS, CATEGORY_COLOURS, formatVenueLine, groupByMonth, type EventCategory } from '@/lib/events'
 
 const CATEGORIES: EventCategory[] = ['Competition', 'Coaching', 'Super Champs', 'Grading', 'Para Karate', 'Club Social']
 
@@ -156,7 +156,7 @@ export default function CalendarPage() {
                             <p className="font-semibold text-[#111111] text-sm leading-snug">{event.title}</p>
                             <div className="flex flex-wrap gap-3 mt-1.5">
                               <span className="flex items-center gap-1 text-xs text-gray-500">
-                                <MapPin className="h-3 w-3 text-gray-400" />{event.venue}
+                                <MapPin className="h-3 w-3 flex-shrink-0 text-gray-400" />{formatVenueLine(event)}
                               </span>
                               {event.time && (
                                 <span className="flex items-center gap-1 text-xs text-gray-500">

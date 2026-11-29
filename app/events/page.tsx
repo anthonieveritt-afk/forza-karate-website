@@ -1,22 +1,26 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { Calendar, ExternalLink } from 'lucide-react'
+import { Calendar, ExternalLink, MapPin } from 'lucide-react'
 import { pageMeta } from '@/lib/seo'
 import {
-  TRAINING_13_PLUS_TITLE,
-  TRAINING_13_PLUS_IDS,
   KATA_TRAINING_PREP_TITLE,
   KATA_TRAINING_PREP_IDS,
+  KUMITE_U13_TITLE,
+  KUMITE_U13_IDS,
+  TRAINING_13_PLUS_TITLE,
+  TRAINING_13_PLUS_IDS,
   TRAINING_REGISTER_HREF,
   getEventsByIds,
   formatSessionLine,
+  formatVenueLine,
   type ClubEvent,
 } from '@/lib/events'
 
 export const metadata: Metadata = pageMeta({
   path: '/events',
   title: 'Events',
-  description: 'Upcoming Forza Karate Club training sessions, including Kata Training Preparation 2026/27 and sessions for 13 years plus.',
+  description:
+    'Upcoming Forza Karate Club training sessions: Kata Training Preparation 2026/27, Kumite Training Preparation for under 13s, and Kumite Training Preparation for 13 years plus.',
 })
 
 type Series = {
@@ -28,16 +32,22 @@ type Series = {
 
 const SERIES: Series[] = [
   {
-    id: 'training-13-plus',
-    title: TRAINING_13_PLUS_TITLE,
-    eligibility: '13 years plus',
-    events: getEventsByIds(TRAINING_13_PLUS_IDS),
-  },
-  {
     id: 'kata-training-preparation',
     title: KATA_TRAINING_PREP_TITLE,
     eligibility: 'All ages',
     events: getEventsByIds(KATA_TRAINING_PREP_IDS),
+  },
+  {
+    id: 'kumite-training-under-13',
+    title: KUMITE_U13_TITLE,
+    eligibility: 'Under 13, 12 years and below',
+    events: getEventsByIds(KUMITE_U13_IDS),
+  },
+  {
+    id: 'training-13-plus',
+    title: TRAINING_13_PLUS_TITLE,
+    eligibility: '13 years plus',
+    events: getEventsByIds(TRAINING_13_PLUS_IDS),
   },
 ]
 
@@ -71,7 +81,7 @@ export default function EventsPage() {
           </div>
           <h1 className="mb-4 text-5xl font-bold text-[#111111]">Events</h1>
           <p className="max-w-2xl text-xl text-gray-500">
-            Upcoming training sessions. Dates and start times are listed below — register with the link on each series.
+            Upcoming training sessions. Dates, start times and venue addresses are listed below — register with the link on each session.
           </p>
         </div>
       </section>
@@ -86,15 +96,25 @@ export default function EventsPage() {
               <article key={series.id} id={series.id} className="scroll-mt-24 rounded-2xl border border-black/8 bg-white p-6 sm:p-8">
                 <h2 className="text-2xl font-bold text-[#111111]">{series.title}</h2>
                 <p className="mt-1 text-sm text-gray-500">{series.eligibility}</p>
-                <ul className="mt-6 space-y-3">
+                <ul className="mt-6 space-y-5">
                   {upcoming.map((ev) => (
-                    <li key={ev.id} className="flex gap-3 text-[#111111]">
-                      <Calendar className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#dc2626]" aria-hidden />
-                      <span>{formatSessionLine(ev)}</span>
+                    <li key={ev.id} className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+                      <div className="flex gap-3 text-[#111111]">
+                        <Calendar className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#dc2626]" aria-hidden />
+                        <div>
+                          <span className="block">{formatSessionLine(ev)}</span>
+                          <span className="mt-1 flex items-start gap-1.5 text-sm text-gray-500">
+                            <MapPin className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-gray-400" aria-hidden />
+                            <span>{formatVenueLine(ev)}</span>
+                          </span>
+                        </div>
+                      </div>
+                      <div className="sm:flex-shrink-0">
+                        <RegisterLink />
+                      </div>
                     </li>
                   ))}
                 </ul>
-                <div className="mt-6"><RegisterLink /></div>
               </article>
             )
           })}

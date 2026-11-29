@@ -1,8 +1,15 @@
-/** Placeholder title until Anthoni confirms the official name. Change this one constant. */
-export const TRAINING_13_PLUS_TITLE = 'Training (13 years plus)'
-
+/** Official titles for the 2026/27 training series. Change these constants to rename a series everywhere. */
 export const KATA_TRAINING_PREP_TITLE = 'Kata Training Preparation 2026/27'
+export const KUMITE_U13_TITLE = 'Kumite Training Preparation (Under 13, 12 years and below)'
+export const TRAINING_13_PLUS_TITLE = 'Kumite Training Preparation (13 years plus)'
 
-/** Events page anchors, also used as calendar registration links. */
-export const TRAINING_13_PLUS_HREF = '/events#training-13-plus'
+/** Events page anchors, also used in the members Events menu. */
 export const KATA_TRAINING_PREP_HREF = '/events#kata-training-preparation'
+export const KUMITE_U13_HREF = '/events#kumite-training-under-13'
+export const TRAINING_13_PLUS_HREF = '/events#training-13-plus'
+
+/** Addresses Anthoni supplied (28 Nov 2026). Chigwell has no address on file. */
+export const TRAINING_VENUE_ADDRESSES = {
+  Chingford: 'St Francis Church Hall, Hawkwood Crescent, E4 7UH',
+  Rayleigh: 'Rayleigh Primary School, Love Lane, SS6 7DD',
+} as const
