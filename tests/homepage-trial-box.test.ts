@@ -41,4 +41,14 @@ describe('homepage trial box', () => {
     expect(existsSync('public/images/hero/trial-box-student-placeholder-ai.webp')).toBe(true)
     expect(statSync('public/images/hero/trial-box-student-placeholder-ai.webp').size).toBeLessThan(80_000)
   })
+
+  it('puts the Forza claw logo on the option B box, with the cut-out hands in front', () => {
+    expect(box).toContain("src=\"/images/hero/forza-logo-white.webp\"")
+    expect(box).toContain('showLogo')
+    expect(box).toContain('z-20')
+    expect(box).toContain('z-10')
+    expect(existsSync('public/images/hero/forza-logo-white.webp')).toBe(true)
+    // Option A is the default and does not force the logo
+    expect(box).toMatch(/if \(variant !== 'b'\)[\s\S]*return <BoxCard \/>/)
+  })
 })
