@@ -24,6 +24,7 @@ function weekday(iso: string) {
 
 const CHINGFORD = TRAINING_VENUE_ADDRESSES.Chingford
 const RAYLEIGH = TRAINING_VENUE_ADDRESSES.Rayleigh
+const CHIGWELL = TRAINING_VENUE_ADDRESSES.Chigwell
 
 function expectTrainingSession(ev: (typeof EVENTS)[number], title: string, eligibility: string) {
   expect(ev.title).toBe(title)
@@ -78,17 +79,17 @@ describe('Kata Training Preparation 2026/27', () => {
     expect(formatVenueLine(sessions[1])).toBe(`Rayleigh — ${RAYLEIGH}`)
   })
 
-  it('lists Saturday 6 February 2027 in Chigwell at 3:00pm start, with no invented address', () => {
+  it('lists Saturday 6 February 2027 in Chigwell at 3:00pm start', () => {
     expect(sessions[2]).toMatchObject({
       id: 'kata-feb-2027',
       date: '2027-02-06',
       time: '3:00pm',
       venue: 'Chigwell',
+      venueAddress: CHIGWELL,
     })
-    expect(sessions[2].venueAddress).toBeUndefined()
     expect(weekday('2027-02-06')).toBe('Saturday')
     expect(formatSessionLine(sessions[2])).toBe('Saturday 6th February 2027 (Chigwell) 3:00pm start')
-    expect(formatVenueLine(sessions[2])).toBe('Chigwell')
+    expect(formatVenueLine(sessions[2])).toBe(`Chigwell — ${CHIGWELL}`)
   })
 })
 
@@ -130,16 +131,17 @@ describe('Kumite Training Preparation (Under 13, 12 years and below)', () => {
     expect(formatSessionLine(sessions[1])).toBe('Sunday 10th January 2027 (Rayleigh) 11:00am start')
   })
 
-  it('lists Sunday 14 February 2027 in Chigwell at 11:00am start, with no invented address', () => {
+  it('lists Sunday 14 February 2027 in Chigwell at 11:00am start', () => {
     expect(sessions[2]).toMatchObject({
       id: 'kum-u12-feb-2027',
       date: '2027-02-14',
       time: '11:00am',
       venue: 'Chigwell',
+      venueAddress: CHIGWELL,
     })
-    expect(sessions[2].venueAddress).toBeUndefined()
     expect(weekday('2027-02-14')).toBe('Sunday')
     expect(formatSessionLine(sessions[2])).toBe('Sunday 14th February 2027 (Chigwell) 11:00am start')
+    expect(formatVenueLine(sessions[2])).toBe(`Chigwell — ${CHIGWELL}`)
   })
 })
 
@@ -181,16 +183,17 @@ describe('Kumite Training Preparation (13 years plus)', () => {
     expect(formatSessionLine(sessions[1])).toBe('Sunday 10th January 2027 (Rayleigh) 1:00pm start')
   })
 
-  it('lists Sunday 14 February 2027 in Chigwell at 1:00pm start, with no invented address', () => {
+  it('lists Sunday 14 February 2027 in Chigwell at 1:00pm start', () => {
     expect(sessions[2]).toMatchObject({
       id: 't13-feb-2027',
       date: '2027-02-14',
       time: '1:00pm',
       venue: 'Chigwell',
+      venueAddress: CHIGWELL,
     })
-    expect(sessions[2].venueAddress).toBeUndefined()
     expect(weekday('2027-02-14')).toBe('Sunday')
     expect(formatSessionLine(sessions[2])).toBe('Sunday 14th February 2027 (Chigwell) 1:00pm start')
+    expect(formatVenueLine(sessions[2])).toBe(`Chigwell — ${CHIGWELL}`)
   })
 })
 

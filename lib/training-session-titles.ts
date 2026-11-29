@@ -8,8 +8,9 @@ export const KATA_TRAINING_PREP_HREF = '/events#kata-training-preparation'
 export const KUMITE_U13_HREF = '/events#kumite-training-under-13'
 export const TRAINING_13_PLUS_HREF = '/events#training-13-plus'
 
-/** Addresses Anthoni supplied (28 Nov 2026). Chigwell has no address on file. */
+/** Addresses Anthoni supplied (28–29 Nov 2026). */
 export const TRAINING_VENUE_ADDRESSES = {
   Chingford: 'St Francis Church Hall, Hawkwood Crescent, E4 7UH',
   Rayleigh: 'Rayleigh Primary School, Love Lane, SS6 7DD',
+  Chigwell: 'The Limes Centre, Limes Avenue, Chigwell, Essex, IG7 5LP',
 } as const

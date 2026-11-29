@@ -45,7 +45,6 @@ export const KUMITE_U13_IDS = ['kum-dec', 'kum-u12-jan-2027', 'kum-u12-feb-2027'
 export const TRAINING_13_PLUS_IDS = ['t13-dec-2026', 't13-jan-2027', 't13-feb-2027'] as const
 
 function trainingVenue(place: 'Chingford' | 'Rayleigh' | 'Chigwell'): Pick<ClubEvent, 'venue' | 'venueAddress'> {
-  if (place === 'Chigwell') return { venue: 'Chigwell' }
   return { venue: place, venueAddress: TRAINING_VENUE_ADDRESSES[place] }
 }
 
