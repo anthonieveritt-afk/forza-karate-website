@@ -36,7 +36,7 @@ describe('image optimization', () => {
     expect(hero).toContain('nearbySlideIndices')
     expect(hero).toContain('priority={i === 0}')
     expect(hero).toContain("sizes={HERO_SIZES}")
-    expect(hero).toContain('(max-width: 1280px) 100vw, 1280px')
+    expect(hero).toContain('(max-width: 767px) 100vw, (max-width: 1280px) calc(100vw - 26rem), 860px')
     expect(hero).not.toContain('unoptimized')
     expect(hero).not.toMatch(/<img[\s\S]*slide\.src/)
     expect([...nearbySlideIndices(0, 12)].sort((a, b) => a - b)).toEqual([0, 1, 11])

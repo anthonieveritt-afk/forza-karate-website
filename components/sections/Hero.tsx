@@ -3,9 +3,11 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { useMemo, useState, useEffect } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
 import AnimatedWord from '@/components/ui/AnimatedWord'
 import { nearbySlideIndices } from '@/lib/opt-image'
+import TrialBox, { type TrialBoxVariant } from '@/components/sections/TrialBox'
 
 // Stacked layout (photo first, copy below) on all screens. No zoom: photos shown whole.
 const HERO_ZOOM = 1.0
@@ -40,9 +42,48 @@ const photoSlides: Slide[] = photos.map((p, i) => ({ kind: 'photo', key: p.src, 
 // Display order: team-medals lead slide, then live 1–3, trial ad, then 5, 7, 8, 18, 19, 22, 23, 35.
 const slides: Slide[] = [...photoSlides.slice(0, 4), adTrial, ...photoSlides.slice(4)]
 
-const HERO_SIZES = '(max-width: 1280px) 100vw, 1280px'
+// Hero is no longer full-width on tablet/desktop: a trial box sits to its right.
+const HERO_SIZES = '(max-width: 767px) 100vw, (max-width: 1280px) calc(100vw - 26rem), 860px'
 
-export default function Hero() {
+function HeroCopy() {
+  return (
+    <div className="min-w-0">
+      <div className="flex items-center gap-2 mb-4">
+        <div className="w-8 h-0.5 bg-[#C41230]" />
+        <span className="text-sm font-medium text-[#C41230] uppercase tracking-wider">Forza Karate Club</span>
+      </div>
+      <h1 className="text-4xl md:text-6xl font-bold text-[#111111] leading-[1.1] tracking-tight mb-4 md:mb-6">
+        This is where<br />our students{' '}<AnimatedWord />
+      </h1>
+      <p className="text-base md:text-lg text-gray-600 leading-relaxed">
+        Traditional Wado Ryu karate for all ages. Two dojos across Essex — Rayleigh and Upminster.
+        <span className="hidden md:inline"> Term-time classes, real progression, and a community that lasts.</span>
+      </p>
+    </div>
+  )
+}
+
+function HeroButtons({ className }: { className?: string }) {
+  return (
+    <div className={className ?? 'grid grid-cols-2 gap-3 w-full'}>
+      <Button asChild size="lg" className="w-full justify-center bg-[#C41230] hover:bg-[#a30f28] text-white">
+        <Link href="/trial-class">Book a £10 Trial</Link>
+      </Button>
+      <Button asChild size="lg" className="w-full justify-center bg-white text-[#C41230] hover:bg-gray-50 border-2 border-[#C41230]">
+        <Link href="/join">Join Now</Link>
+      </Button>
+      <Button asChild size="lg" variant="outline" className="w-full justify-center">
+        <Link href="/classes">View Classes</Link>
+      </Button>
+      <Link href="/safeguarding" className="inline-flex items-center justify-center gap-2 px-4 h-12 rounded-2xl border border-black/12 bg-white hover:border-black/25 transition-colors text-sm font-medium">
+        <Image src="/safeguarding-code-logo.webp" alt="Safeguarding Code" width={28} height={28} className="w-7 h-7 object-contain flex-shrink-0" />
+        <span className="text-[#111111] leading-tight">Safeguarding Code</span>
+      </Link>
+    </div>
+  )
+}
+
+export default function Hero({ variant = 'a' }: { variant?: TrialBoxVariant }) {
   const [current, setCurrent] = useState(0)
   const mounted = useMemo(() => nearbySlideIndices(current, slides.length), [current])
 
@@ -54,108 +95,98 @@ export default function Hero() {
   }, [current])
 
   return (
-    <section className="bg-white overflow-hidden">
-      {/* ── Photo first (all screens), shown whole: object-contain, no zoom ── */}
+    <section className="bg-white">
       <div className="mx-auto w-full max-w-[1280px] md:px-6 md:pt-6">
-        <div className="relative w-full aspect-[4/3] md:aspect-video bg-white overflow-hidden md:rounded-2xl">
-          {slides.map((slide, i) => {
-            if (!mounted.has(i)) return null
-            const visible = i === current
-            const frame = {
-              opacity: visible ? 1 : 0,
-              zIndex: visible ? 2 : 1,
-              pointerEvents: (visible ? 'auto' : 'none') as 'auto' | 'none',
-              transition: 'opacity 0.8s ease-in-out',
-            }
-            return slide.kind === 'photo' ? (
-              <Image
-                key={slide.key}
-                src={slide.src}
-                alt={slide.alt}
-                fill
-                sizes={HERO_SIZES}
-                priority={i === 0}
-                aria-hidden={!visible}
-                style={{
-                  objectFit: 'cover',
-                  objectPosition: slide.position ?? '50% 40%',
-                  transform: `scale(${HERO_ZOOM})`,
-                  ...frame,
-                  pointerEvents: 'none',
+        {/*
+          Mobile: carousel, trial box, heading, 4 buttons.
+          Desktop: carousel | trial box (right of hero images)
+                   heading  | 4 buttons (box stays directly above the buttons).
+        */}
+        <div className="flex flex-col md:grid md:grid-cols-[minmax(0,1fr)_22rem] lg:grid-cols-[minmax(0,1fr)_26rem] md:gap-x-6 md:items-start">
+          <div className="order-1 md:order-none min-w-0">
+            <div className="relative w-full aspect-[4/3] md:aspect-video bg-white overflow-hidden md:rounded-2xl">
+              {slides.map((slide, i) => {
+                if (!mounted.has(i)) return null
+                const visible = i === current
+                const frame = {
+                  opacity: visible ? 1 : 0,
                   zIndex: visible ? 2 : 1,
-                }}
-              />
-            ) : (
-              <Link
-                key={slide.key}
-                href={slide.href}
-                aria-label={`${slide.title} — ${slide.cta}`}
-                aria-hidden={!visible}
-                tabIndex={visible ? 0 : -1}
-                className="absolute inset-0 block bg-[#111111]"
-                style={{ ...frame, zIndex: visible ? 3 : 0, cursor: 'pointer' }}
-              >
-                <Image
-                  src={slide.img}
-                  alt={`${slide.title} — ${slide.cta}`}
-                  fill
-                  sizes={HERO_SIZES}
-                  className="object-cover pointer-events-none"
-                  draggable={false}
+                  pointerEvents: (visible ? 'auto' : 'none') as 'auto' | 'none',
+                  transition: 'opacity 0.8s ease-in-out',
+                }
+                return slide.kind === 'photo' ? (
+                  <Image
+                    key={slide.key}
+                    src={slide.src}
+                    alt={slide.alt}
+                    fill
+                    sizes={HERO_SIZES}
+                    priority={i === 0}
+                    aria-hidden={!visible}
+                    style={{
+                      objectFit: 'cover',
+                      objectPosition: slide.position ?? '50% 40%',
+                      transform: `scale(${HERO_ZOOM})`,
+                      ...frame,
+                      pointerEvents: 'none',
+                      zIndex: visible ? 2 : 1,
+                    }}
+                  />
+                ) : (
+                  <Link
+                    key={slide.key}
+                    href={slide.href}
+                    aria-label={`${slide.title} — ${slide.cta}`}
+                    aria-hidden={!visible}
+                    tabIndex={visible ? 0 : -1}
+                    className="absolute inset-0 block bg-[#111111]"
+                    style={{ ...frame, zIndex: visible ? 3 : 0, cursor: 'pointer' }}
+                  >
+                    <Image
+                      src={slide.img}
+                      alt={`${slide.title} — ${slide.cta}`}
+                      fill
+                      sizes={HERO_SIZES}
+                      className="object-cover pointer-events-none"
+                      draggable={false}
+                    />
+                  </Link>
+                )
+              })}
+            </div>
+            <div className="flex flex-wrap justify-center gap-1.5 py-3 px-4" aria-label="Choose photo">
+              {slides.map((slide, i) => (
+                <button
+                  key={slide.key}
+                  type="button"
+                  onClick={() => setCurrent(i)}
+                  aria-label={slide.kind === 'ad' ? `Show ${slide.cta} slide` : `Show slide ${i + 1}`}
+                  aria-current={i === current}
+                  className={`h-2 rounded-full transition-all ${i === current ? 'w-6 bg-[#C41230]' : 'w-2 bg-black/20 hover:bg-black/40'}`}
                 />
-              </Link>
-            )
-          })}
-        </div>
-        {/* Carousel controls under the image */}
-        <div className="flex flex-wrap justify-center gap-1.5 py-3 px-4" aria-label="Choose photo">
-          {slides.map((slide, i) => (
-            <button
-              key={slide.key}
-              type="button"
-              onClick={() => setCurrent(i)}
-              aria-label={slide.kind === 'ad' ? `Show ${slide.cta} slide` : `Show slide ${i + 1}`}
-              aria-current={i === current}
-              className={`h-2 rounded-full transition-all ${i === current ? 'w-6 bg-[#C41230]' : 'w-2 bg-black/20 hover:bg-black/40'}`}
-            />
-          ))}
-        </div>
-      </div>
+              ))}
+            </div>
+          </div>
 
-      {/* ── Copy + CTAs underneath ── */}
-      <div className="mx-auto w-full max-w-[1280px] px-5 md:px-6 pt-4 pb-12 md:pb-16">
-        <div className="flex flex-col md:flex-row md:items-center gap-8 md:gap-10">
-          <div className="md:flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-4">
-            <div className="w-8 h-0.5 bg-[#C41230]" />
-            <span className="text-sm font-medium text-[#C41230] uppercase tracking-wider">Forza Karate Club</span>
+          <div className="order-2 md:order-none md:col-start-2 md:row-span-2 flex flex-col gap-4 max-md:contents">
+            <div className="order-2 px-5 md:px-0 md:pt-0">
+              <TrialBox variant={variant} />
+            </div>
+            <HeroButtons className="order-4 grid grid-cols-2 gap-3 w-full px-5 md:px-0 pb-8 md:pb-16" />
           </div>
-          <h1 className="text-4xl md:text-6xl font-bold text-[#111111] leading-[1.1] tracking-tight mb-4 md:mb-6">
-            This is where<br />our students{' '}<AnimatedWord />
-          </h1>
-          <p className="text-base md:text-lg text-gray-600 leading-relaxed">
-            Traditional Wado Ryu karate for all ages. Two dojos across Essex — Rayleigh and Upminster.
-            <span className="hidden md:inline"> Term-time classes, real progression, and a community that lasts.</span>
-          </p>
-          </div>
-          {/* 2×2 CTA grid: below copy on mobile, to the right of the rotating text on tablet/desktop */}
-          <div className="grid grid-cols-2 gap-3 w-full md:w-[22rem] lg:w-[26rem] md:flex-shrink-0">
-            <Button asChild size="lg" className="w-full justify-center bg-[#C41230] hover:bg-[#a30f28] text-white">
-              <Link href="/trial-class">Book a £10 Trial</Link>
-            </Button>
-            <Button asChild size="lg" className="w-full justify-center bg-white text-[#C41230] hover:bg-gray-50 border-2 border-[#C41230]">
-              <Link href="/join">Join Now</Link>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="w-full justify-center">
-              <Link href="/classes">View Classes</Link>
-            </Button>
-            <Link href="/safeguarding" className="inline-flex items-center justify-center gap-2 px-4 h-12 rounded-2xl border border-black/12 bg-white hover:border-black/25 transition-colors text-sm font-medium">
-              <Image src="/safeguarding-code-logo.webp" alt="Safeguarding Code" width={28} height={28} className="w-7 h-7 object-contain flex-shrink-0" />
-              <span className="text-[#111111] leading-tight">Safeguarding Code</span>
-            </Link>
+
+          <div className="order-3 px-5 md:px-0 pt-4 pb-8 md:pb-16">
+            <HeroCopy />
           </div>
         </div>
       </div>
     </section>
   )
+}
+
+/** Reads ?trialBox=b so option B can be previewed on the same draft without going live. */
+export function HeroFromQuery() {
+  const params = useSearchParams()
+  const variant: TrialBoxVariant = params.get('trialBox') === 'b' ? 'b' : 'a'
+  return <Hero variant={variant} />
 }

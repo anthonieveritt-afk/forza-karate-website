@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
+import { Suspense } from 'react'
 import { pageMeta } from '@/lib/seo'
 import Link from 'next/link'
 import Image from 'next/image'
-import Hero from '@/components/sections/Hero'
+import Hero, { HeroFromQuery } from '@/components/sections/Hero'
 import StatsBand from '@/components/sections/StatsBand'
 import ClassCard from '@/components/sections/ClassCard'
 import BeltJourney from '@/components/sections/BeltJourney'
@@ -59,7 +60,9 @@ export default async function HomePage() {
   const posts = await getAllPosts()
   return (
     <>
-      <Hero />
+      <Suspense fallback={<Hero />}>
+        <HeroFromQuery />
+      </Suspense>
       <StatsBand />
 
       {/* Classes section */}
