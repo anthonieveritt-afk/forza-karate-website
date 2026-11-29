@@ -30,9 +30,6 @@ const nextConfig: NextConfig = {
       // and bot ping ran a serverless function. Let Vercel's CDN keep each URL for a minute (stale copy allowed
       // for a few more while it refreshes). The page's own data is still refreshed every 5 minutes.
       { source: '/news', headers: [{ key: 'Vercel-CDN-Cache-Control', value: 'max-age=60, stale-while-revalidate=240' }] },
-      // Awards Evening page lists paid tickets from Stripe. Cache for a minute so it is not a Stripe API call
-      // and a function run on every view.
-      { source: '/events/awards-christmas-2026', headers: [{ key: 'Vercel-CDN-Cache-Control', value: 'max-age=60, stale-while-revalidate=240' }] },
       // Files served from /public (photos, logos, music) were sent with max-age=0, so every page view made the
       // browser ask again for every image. Let browsers keep them for a day. (/_next/ files are already immutable.)
       {
@@ -54,6 +51,9 @@ const nextConfig: NextConfig = {
     return [
       { source: '/instructors/jade-honeywood.png', destination: '/instructors/jade-honeywood.webp', permanent: true },
       ...[
+      // Awards Evening 2026 is over (Anthoni, 29 Nov 2026). /events itself is not on production yet
+      // (it lives in an unmerged draft), so send the old event URL to the live calendar listing.
+      { source: '/events/awards-christmas-2026', destination: '/calendar', permanent: true },
       // Syllabus hidden for now (temporary 307); code/content kept so it can come back.
       { source: '/members/syllabus', destination: '/gradings', permanent: false },
       { source: '/forza-syllabus-template.html', destination: '/gradings', permanent: false },
