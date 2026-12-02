@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import SmartImage from "@/components/media/SmartImage"
 
-type Photo = { url: string; caption?: string | null }
+type Photo = { url: string; thumbUrl?: string | null; caption?: string | null }
 
 export default function NewsPhotoGallery({ photos }: { photos: Photo[] }) {
   const [open, setOpen] = useState<number | null>(null)
@@ -38,7 +38,7 @@ export default function NewsPhotoGallery({ photos }: { photos: Photo[] }) {
             className="block rounded-xl overflow-hidden border border-black/5 bg-[#fafaf9] text-left"
           >
             <span className="relative block aspect-square bg-white">
-              <SmartImage src={ph.url} alt={ph.caption || ""} fill className="object-contain" sizes="(max-width: 640px) 50vw, 33vw" />
+              <SmartImage src={ph.thumbUrl ?? ph.url} alt={ph.caption || ""} fill className="object-contain" sizes="(max-width: 640px) 50vw, 33vw" />
             </span>
             {ph.caption && <span className="block p-2 text-xs text-gray-500">{ph.caption}</span>}
           </button>

@@ -9,6 +9,7 @@ interface Album {
   category: string
   description: string | null
   coverPhotoUrl: string | null
+  coverThumbUrl?: string | null
   photoCount: number
   active: boolean
   createdAt: string
@@ -19,6 +20,7 @@ interface Photo {
   albumId: number
   filename: string
   url: string
+  thumbUrl?: string | null
   caption: string | null
 }
 
@@ -151,7 +153,7 @@ export default function GalleryPage() {
                   <div className="relative aspect-video bg-gray-100 overflow-hidden">
                     {album.coverPhotoUrl ? (
                       <SmartImage
-                        src={album.coverPhotoUrl}
+                        src={album.coverThumbUrl ?? album.coverPhotoUrl}
                         alt={album.name}
                         fill
                         className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -235,7 +237,7 @@ export default function GalleryPage() {
                       onClick={() => setLightbox(photo)}
                     >
                       <SmartImage
-                        src={photo.url}
+                        src={photo.thumbUrl ?? photo.url}
                         alt={photo.caption ?? photo.filename}
                         fill
                         className="object-cover transition-transform duration-500 group-hover:scale-105"

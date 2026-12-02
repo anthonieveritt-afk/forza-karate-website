@@ -4,8 +4,8 @@ import { isGradingPost, type NewsPost } from '@/lib/news'
 // Public, read-only Club Honbu gallery endpoints (no credentials).
 const API_BASE = 'https://forza-club-honbu-production.up.railway.app'
 
-export type Album = { id: number; name: string; category: string; description: string | null; coverPhotoUrl: string | null; photoCount: number; active: boolean }
-export type Photo = { id: number; url: string; caption: string | null }
+export type Album = { id: number; name: string; category: string; description: string | null; coverPhotoUrl: string | null; coverThumbUrl?: string | null; photoCount: number; active: boolean }
+export type Photo = { id: number; url: string; thumbUrl?: string | null; caption: string | null }
 
 const GENERIC = new Set(['karate', 'open', 'team', 'club', 'cup', 'dojo', 'the', 'and', 'of', 'at', 'in', 'forza', 'france', 'england', 'championships', 'championship', 'international', 'grading', 'competition'])
 
