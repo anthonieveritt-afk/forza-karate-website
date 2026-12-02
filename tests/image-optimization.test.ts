@@ -47,6 +47,10 @@ describe('image optimization', () => {
     const gallery = readFileSync('app/gallery/page.tsx', 'utf8')
     expect(gallery).toContain('SmartImage')
     expect(gallery).not.toContain('unoptimized')
+    // Grids load the small thumbnail from Forza Office; only the full-screen lightbox loads the 1600px copy.
+    expect(gallery).toContain('src={album.coverThumbUrl ?? album.coverPhotoUrl}')
+    expect(gallery).toContain('src={photo.thumbUrl ?? photo.url}')
+    expect(gallery).toContain('src={lightbox.url}')
 
     const card = readFileSync('components/news/NewsCardImage.tsx', 'utf8')
     expect(card).toContain('SmartImage')
