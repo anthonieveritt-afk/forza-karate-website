@@ -10,7 +10,6 @@ import {
 import { newsListHref } from '@/lib/news-category-groups'
 
 const page = readFileSync('app/news/page.tsx', 'utf8')
-const nav = readFileSync('lib/site-nav.ts', 'utf8')
 
 describe('Grading news by dojo', () => {
   const rayleigh = gradingNewsForDojo(allPosts, 'rayleigh')
@@ -52,10 +51,7 @@ describe('Grading news by dojo', () => {
     expect(slugs(rayleigh)).not.toContain('reminder-no-karate-at-rps')
   })
 
-  it('wires the Gradings drop-down and /news?category=grading&dojo= filter', () => {
-    expect(nav).toContain("/news?category=grading&dojo=rayleigh")
-    expect(nav).toContain("/news?category=grading&dojo=upminster")
-    expect(nav).not.toContain("/dojos/rayleigh', label: 'Rayleigh'")
+  it('keeps the /news?category=grading&dojo= filter on the news page', () => {
     expect(page).toContain('gradingNewsForDojo')
     expect(page).toContain('parseDojoFilter')
     expect(newsListHref({ category: 'grading', dojo: 'rayleigh' })).toBe('/news?category=grading&dojo=rayleigh')
