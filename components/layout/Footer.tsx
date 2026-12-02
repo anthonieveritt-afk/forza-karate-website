@@ -1,5 +1,6 @@
 import type { SVGProps } from 'react'
 import Link from 'next/link'
+import { siteNavColumns } from '@/lib/site-nav'
 
 function IconInstagram(props: SVGProps<SVGSVGElement>) {
   return (
@@ -61,43 +62,19 @@ export default function Footer() {
             </div>
           </div>
 
-          <div>
-            <h3 className="text-white font-semibold text-sm mb-4">Training</h3>
-            <ul className="space-y-2.5 text-sm">
-              <li><Link href="/classes" className="hover:text-white transition-colors">Classes</Link></li>
-              <li><Link href="/classes/ninjas" className="hover:text-white transition-colors">Forza Ninjas</Link></li>
-              <li><Link href="/classes/juniors" className="hover:text-white transition-colors">Forza Juniors</Link></li>
-              <li><Link href="/classes/seniors" className="hover:text-white transition-colors">Forza Club</Link></li>
-              <li><Link href="/gradings" className="hover:text-white transition-colors">Gradings</Link></li>
-              <li><Link href="/calendar" className="hover:text-white transition-colors">Calendar</Link></li>
-            </ul>
-          </div>
+          {siteNavColumns.map((column) => (
+            <div key={column.heading}>
+              <h3 className="text-white font-semibold text-sm mb-4">{column.heading}</h3>
+              <ul className="space-y-2.5 text-sm">
+                {column.links.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} className="hover:text-white transition-colors">{link.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
 
-          <div>
-            <h3 className="text-white font-semibold text-sm mb-4">Club</h3>
-            <ul className="space-y-2.5 text-sm">
-              <li><Link href="/team" className="hover:text-white transition-colors">Team Forza</Link></li>
-              <li><Link href="/instructors" className="hover:text-white transition-colors">Instructors</Link></li>
-              <li><Link href="/hall-of-fame" className="hover:text-white transition-colors">Hall of Fame</Link></li>
-              <li><Link href="/gallery" className="hover:text-white transition-colors">Gallery</Link></li>
-              <li><Link href="/shop" className="hover:text-white transition-colors">Shop</Link></li>
-              <li><Link href="/join" className="hover:text-white transition-colors">Join Today</Link></li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="text-white font-semibold text-sm mb-4">Info</h3>
-            <ul className="space-y-2.5 text-sm">
-              <li><Link href="/dojos/rayleigh" className="hover:text-white transition-colors">Rayleigh Dojo</Link></li>
-              <li><Link href="/dojos/upminster" className="hover:text-white transition-colors">Upminster Dojo</Link></li>
-              <li><Link href="/safeguarding" className="hover:text-white transition-colors">Safeguarding</Link></li>
-              <li><Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
-              <li><Link href="/downloads" className="hover:text-white transition-colors">Downloads</Link></li>
-              <li><Link href="/faq" className="hover:text-white transition-colors">FAQ</Link></li>
-              <li><Link href="/dojo-dash" className="hover:text-white transition-colors">Forza Game (learning game)</Link></li>
-              <li><Link href="/contact" className="hover:text-white transition-colors">Contact</Link></li>
-            </ul>
-          </div>
         </div>
 
         <div className="border-t border-white/8 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-600">
