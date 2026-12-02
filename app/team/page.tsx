@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
 import { pageMeta } from '@/lib/seo'
 import Image from 'next/image'
-import { Trophy } from 'lucide-react'
+import Link from 'next/link'
+import { ArrowRight, Trophy } from 'lucide-react'
 import TeamBanner from '@/components/sections/TeamBanner'
 import LogoTicker from '@/components/layout/LogoTicker'
+import { Button } from '@/components/ui/Button'
 
 
 export const metadata: Metadata = pageMeta({
@@ -210,9 +212,17 @@ export default function TeamPage() {
           <h2 className="text-2xl font-bold text-[#111111] mb-4">Want to compete?</h2>
           <p className="text-gray-500 max-w-2xl leading-relaxed">
             Competition is open to all Forza Club members who meet the minimum belt requirement.
-            Speak to your instructor if you want to join the competition squad. No prior competition
-            experience required — we&apos;ll train you from your first tournament.
+            To join the competition squad, register for Sport Karate Coaching kata and kumite training.
+            No prior competition experience required — we&apos;ll train you from your first tournament.
           </p>
+          <div className="mt-6">
+            <Button asChild size="lg">
+              <Link href="/members/events/prep-training">
+                Register for kata &amp; kumite training
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
+          </div>
         </div>
       </section>
     </div>
