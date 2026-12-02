@@ -52,7 +52,7 @@ export async function middleware(request: NextRequest) {
   // The route itself returns 410; this also blocks before the handler if needed.
   if (pathname.startsWith('/api/gallery-proxy')) {
     return NextResponse.json(
-      { error: 'This endpoint has been removed. Manage the gallery in Club Honbu.' },
+      { error: 'This endpoint has been removed. Manage the gallery in Forza Office.' },
       { status: 410 },
     )
   }

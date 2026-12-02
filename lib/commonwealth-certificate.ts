@@ -82,7 +82,7 @@ export function buildCommonwealthCertificatesPdf(assets: CommonwealthAssets, nam
   });
   doc.setProperties({
     title: list.length === 1 && cleanName(list[0]) ? `${COMMONWEALTH_2026.title} — ${cleanName(list[0])}` : COMMONWEALTH_2026.title,
-    creator: "Forza Club Honbu",
+    creator: "Forza Office",
   });
   return doc;
 }

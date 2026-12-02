@@ -62,8 +62,8 @@ export function clubNotifyHtml(raw: TrialInfo): string {
     t.closed ? `<p style="margin:0 0 16px;padding:12px 16px;background:#C41230;color:#FFFFFF;font-weight:bold">${esc(t.closed.label.toUpperCase())} — first class next teaching week (w/c ${esc(t.closed.backMonday)}). Don't book mid-break.</p>` : '',
     `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 16px;width:100%">${row('Student', `${t.childName || t.parentName || ''}${t.age ? ` (age ${t.age})` : ''}`)}${row('Contact', t.parentName || '')}${row('Email', t.email || '')}${row('Phone', t.phone || '')}${row('Class', t.ageGroup || '')}${t.when ? row('When', t.when) : ''}${t.where ? row('Where', t.where) : row('Dojo', t.dojo || '')}${t.restriction ? row('Please note', t.restriction) : ''}${t.message ? row('Notes', t.message) : ''}${row('Stripe', t.sessionId)}</table>`,
     t.honbuOk
-      ? `<p style="margin:0 0 16px;padding:12px 16px;background:#111111;color:#FFFFFF;font-weight:bold">✓ Added to Club Honbu trial list.</p>`
-      : `<p style="margin:0 0 16px;padding:12px 16px;background:#C41230;color:#FFFFFF;font-weight:bold">⚠ Could NOT add to Club Honbu automatically — please add by hand.</p>`,
+      ? `<p style="margin:0 0 16px;padding:12px 16px;background:#111111;color:#FFFFFF;font-weight:bold">✓ Added to Forza Office trial list.</p>`
+      : `<p style="margin:0 0 16px;padding:12px 16px;background:#C41230;color:#FFFFFF;font-weight:bold">⚠ Could NOT add to Forza Office automatically — please add by hand.</p>`,
     `<p style="margin:0 0 16px;font-size:14px;color:#555555">Pricing: the £10 is for the trial only (not deducted from membership). If they join, membership starts the week after at the full monthly rate.</p>`,
   ].join('')
   return forzaShell({ header: 'next-steps', alt: 'New paid £10 trial booking', title: 'NEW PAID TRIAL', preheader: `Paid trial: ${t.childName || t.parentName || ''} (${t.dojo || ''})`, body, footerLine: 'Club notification — paid £10 trial booking from forzakarate.co.uk.' })

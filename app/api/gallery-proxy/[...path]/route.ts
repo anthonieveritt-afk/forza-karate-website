@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic'
 function gone() {
   return NextResponse.json(
     {
-      error: 'This endpoint has been removed. Manage the gallery in Club Honbu.',
+      error: 'This endpoint has been removed. Manage the gallery in Forza Office.',
     },
     { status: 410 },
   )
