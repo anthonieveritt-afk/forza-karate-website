@@ -37,3 +37,17 @@ describe('team squad counts match the photo cards shown', () => {
     expect(kata).toContain('/team/l-tran.jpg')
   })
 })
+
+describe('Want to compete? directs members to SKC registration', () => {
+  const src = readFileSync('app/team/page.tsx', 'utf8')
+
+  it('keeps the belt requirement and links to prep-training registration', () => {
+    expect(src).toContain('Want to compete?')
+    expect(src).toContain('minimum belt requirement')
+    expect(src).toContain('Sport Karate Coaching kata and kumite training')
+    expect(src).toContain('href="/members/events/prep-training"')
+    expect(src).toContain('Register for kata &amp; kumite training')
+    expect(src).not.toContain('Speak to your instructor')
+    expect(src).not.toMatch(/Club Honbu|free trial/i)
+  })
+})
