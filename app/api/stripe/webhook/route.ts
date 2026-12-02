@@ -78,7 +78,7 @@ async function handleTrial(s: Stripe.Checkout.Session) {
     m.message ? `Notes: ${m.message}` : '',
     `Stripe session: ${s.id}`,
     'Pricing: the £10 is for the trial only (not deducted from membership). If they join, membership starts the week after at the full monthly rate.',
-    honbu.ok ? 'Added to Club Honbu trial list.' : '⚠ Could NOT add to Club Honbu automatically — please add by hand.',
+    honbu.ok ? 'Added to Forza Office trial list.' : '⚠ Could NOT add to Forza Office automatically — please add by hand.',
   ].filter(Boolean), clubNotifyHtml(info))
 }
 
@@ -119,7 +119,7 @@ export async function POST(req: NextRequest) {
         const feeName = emergency ? 'emergency grading fee' : 'grading fee'
         await notifyClub(`Grading paid: ${m.memberName} — ${m.grade}${s.livemode ? '' : ' [TEST]'}`, [
           `${gbp(s.amount_total ?? 0)} ${feeName} paid online for ${m.memberName} (${m.grade}).`,
-          `${m.gradingName} · ${m.venue} · ${m.email}`, `Stripe session: ${s.id}`, 'Saved in Club Honbu as Paid.',
+          `${m.gradingName} · ${m.venue} · ${m.email}`, `Stripe session: ${s.id}`, 'Saved in Forza Office as Paid.',
         ])
       }
       else if (kind === 'sporting') {

@@ -879,6 +879,6 @@ export function buildAwardCertificatesPdf(assets: AwardAssets, certs: AwardCerti
     if (i > 0) doc.addPage("a4", "landscape");
     drawAwardCertificate(doc, assets, c);
   });
-  doc.setProperties({ title: certs.length === 1 ? `${certs[0].awardTitle} — ${certs[0].studentName}` : "Forza Karate award certificates", creator: "Forza Club Honbu" });
+  doc.setProperties({ title: certs.length === 1 ? `${certs[0].awardTitle} — ${certs[0].studentName}` : "Forza Karate award certificates", creator: "Forza Office" });
   return doc;
 }

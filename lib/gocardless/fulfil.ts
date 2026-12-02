@@ -115,16 +115,16 @@ async function alertAdmin(brId: string, s: Signup, detail: string) {
   if (!to.length) { console.error('membership honbu handoff failed (no alert recipients set)', brId, detail); return false }
   const r = await sendEmail({
     to,
-    subject: `Action needed: paid membership not added to Club Honbu (${brId})`,
+    subject: `Action needed: paid membership not added to Forza Office (${brId})`,
     text: [
-      'A membership join was paid but the member could not be created/updated in Club Honbu after retries. Full details are below.',
+      'A membership join was paid but the member could not be created/updated in Forza Office after retries. Full details are below.',
       `Reference: ${brId}`,
       `Account holder: ${s.parent.givenName} ${s.parent.familyName} <${s.parent.email}>`,
       `Dojo / class: ${s.dojo} / ${s.classTime}`,
       `Students: ${s.students.length}`,
       `Error: ${detail}`,
       '',
-      'It will retry automatically next time the confirmation page or GoCardless webhook runs. Otherwise add the member manually in Club Honbu.',
+      'It will retry automatically next time the confirmation page or GoCardless webhook runs. Otherwise add the member manually in Forza Office.',
       '',
       ...detailLines(s),
     ].join('\n'),
