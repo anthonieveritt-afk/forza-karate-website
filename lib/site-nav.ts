@@ -12,7 +12,7 @@ export type SiteNavItem = SiteNavLink & {
  * (desktop hover / mobile accordion for the sub-links).
  *
  * Leftover former top-bar links:
- * - Dojos → under DOJO
+ * - Dojos → under Dojo
  * - Gallery → under Latest News
  * - Downloads and Games (formerly Forza Game) → under Other
  * - FAQ is its own top-level item
@@ -26,7 +26,7 @@ export type SiteNavItem = SiteNavLink & {
 export const siteNavItems: SiteNavItem[] = [
   {
     href: '/dojos',
-    label: 'DOJO',
+    label: 'Dojo',
     children: [
       { href: '/classes', label: 'Classes' },
       { href: '/dojos', label: 'Dojos' },

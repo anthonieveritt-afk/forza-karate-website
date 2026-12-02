@@ -13,7 +13,7 @@ describe('Shorter grouped top navigation', () => {
 
   it('keeps the requested top-level order, with FAQ and Shop as plain links', () => {
     expect(siteNavItems.map((item) => item.label)).toEqual([
-      'DOJO',
+      'Dojo',
       "Who's who",
       'Gradings',
       'Shop',
@@ -30,8 +30,8 @@ describe('Shorter grouped top navigation', () => {
   it('places leftover links under the matching topic and points sub-links at existing pages', () => {
     const byLabel = Object.fromEntries(siteNavItems.map((item) => [item.label, item]))
 
-    expect(byLabel['DOJO'].href).toBe('/dojos')
-    expect(byLabel['DOJO'].children).toEqual([
+    expect(byLabel['Dojo'].href).toBe('/dojos')
+    expect(byLabel['Dojo'].children).toEqual([
       { href: '/classes', label: 'Classes' },
       { href: '/dojos', label: 'Dojos' },
     ])
