@@ -7,6 +7,7 @@ import MembersArea from '@/components/members/MembersArea'
 import { LicenceCard } from '@/components/members/LicenceCard'
 import { LicenceSlipPreview } from '@/components/members/LicenceSlipPreview'
 import { BeltJourney } from '@/components/members/BeltJourney'
+import { competitionLink } from '@/lib/members/competition-link'
 
 function beltBadgeClass(belt: string | null): string {
   if (!belt) return 'bg-gray-100 text-gray-600'
@@ -150,20 +151,30 @@ export default async function MembersPortalPage() {
                 <h2 className="text-lg font-bold text-[#111111]">Competitions</h2>
               </div>
               <div className="space-y-3">
-                {competitions.map((c: { id: number; competitionName: string; competitionDate: string; category: string | null; result: string | null; medal: string | null }) => (
-                  <div key={c.id} className="flex items-start justify-between gap-4 py-3 border-b border-black/5 last:border-0">
-                    <div>
-                      <p className="text-sm font-medium text-[#111111]">
-                        {medalEmoji(c.medal)}{c.competitionName}
-                      </p>
-                      {c.category && <p className="text-xs text-gray-400 mt-0.5">{c.category}</p>}
-                    </div>
-                    <div className="text-right shrink-0">
-                      <p className="text-xs text-gray-400">{formatDate(c.competitionDate)}</p>
-                      {c.result && <p className="text-xs font-medium text-[#111111] mt-0.5">{c.result}</p>}
-                    </div>
-                  </div>
-                ))}
+                {competitions.map((c: { id: number; competitionName: string; competitionDate: string; category: string | null; result: string | null; medal: string | null; sourceUrl?: string | null }) => {
+                  const href = competitionLink(c.sourceUrl)
+                  const rowClass = 'flex items-start justify-between gap-4 py-3 border-b border-black/5 last:border-0'
+                  const row = (
+                    <>
+                      <div>
+                        <p className="text-sm font-medium text-[#111111]">
+                          {medalEmoji(c.medal)}{c.competitionName}
+                        </p>
+                        {c.category && <p className="text-xs text-gray-400 mt-0.5">{c.category}</p>}
+                        {href && <p className="text-xs font-medium text-[#dc2626] mt-1">See results on FIKC ↗</p>}
+                      </div>
+                      <div className="text-right shrink-0">
+                        <p className="text-xs text-gray-400">{formatDate(c.competitionDate)}</p>
+                        {c.result && <p className="text-xs font-medium text-[#111111] mt-0.5">{c.result}</p>}
+                      </div>
+                    </>
+                  )
+                  return href ? (
+                    <a key={c.id} href={href} target="_blank" rel="noopener noreferrer" data-testid={`competition-link-${c.id}`} className={`${rowClass} -mx-2 px-2 rounded-lg hover:bg-black/[0.03] transition-colors`}>{row}</a>
+                  ) : (
+                    <div key={c.id} className={rowClass}>{row}</div>
+                  )
+                })}
               </div>
             </div>
           )}
