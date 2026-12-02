@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { membersCoreLinks, membersEventLinks, externalProps, type MembersLink } from '@/lib/members/links'
+import { membersCoreLinks, membersEventLinks, membersPortalGuideLink, externalProps, type MembersLink } from '@/lib/members/links'
 import LogoutButton from '@/components/members/LogoutButton'
 
 function target(l: MembersLink) {
@@ -11,7 +11,7 @@ function target(l: MembersLink) {
 
 function Item({ link, current }: { link: MembersLink; current: string }) {
   const { href, label } = target(link)
-  const active = !link.external && (current === href || current.startsWith(href + '/'))
+  const active = !link.external && !link.newTab && (current === href || current.startsWith(href + '/'))
   return (
     <li>
       <Link
@@ -31,7 +31,7 @@ function Item({ link, current }: { link: MembersLink; current: string }) {
   )
 }
 
-/** Logged-in members navigation: the same links as the site's Members menu. */
+/** Logged-in members navigation: the site's Members menu links, plus the portal how-to PDF. */
 export default function MembersSidebar() {
   const current = usePathname() ?? ''
   return (
@@ -42,6 +42,7 @@ export default function MembersSidebar() {
       </div>
       <ul className="space-y-1">
         {membersCoreLinks.map((l) => <Item key={l.href} link={l} current={current} />)}
+        <Item key={membersPortalGuideLink.href} link={membersPortalGuideLink} current={current} />
       </ul>
       <p className="mt-4 mb-2 px-1 text-xs font-semibold text-gray-400 uppercase tracking-wider">Events</p>
       <ul className="space-y-1">
