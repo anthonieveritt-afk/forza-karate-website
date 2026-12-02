@@ -7,6 +7,8 @@ export type MembersLink = {
   label: string
   /** Off-site link: opens in a new tab (rel=noopener) and needs no login. */
   external?: boolean
+  /** Same-site file (e.g. a PDF) that should open in a new tab. */
+  newTab?: boolean
   /** How the link reads in the logged-in sidebar, when it should differ from the nav. */
   sidebar?: { href: string; label: string }
 }
@@ -19,6 +21,13 @@ export const membersCoreLinks: MembersLink[] = [
   { href: '/members/sporting-licence', label: 'Sporting licence' },
   { href: '/members/vote', label: 'Vote: Karate-ka of the Year' },
 ]
+
+/** How-to PDF for logged-in portal users. Shown in the members sidebar only, not the public Members dropdown or admin. */
+export const membersPortalGuideLink: MembersLink = {
+  href: '/guides/members-portal-guide.pdf',
+  label: 'Portal Guide (PDF)',
+  newTab: true,
+}
 
 export const FIKC_URL = 'https://www.fikc.co.uk'
 
@@ -35,7 +44,7 @@ export const membersEventLinks: MembersLink[] = [
 
 /** Extra anchor props for off-site links (new tab, no opener). */
 export function externalProps(l: MembersLink) {
-  return l.external ? { target: '_blank', rel: 'noopener noreferrer' } : {}
+  return l.external || l.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {}
 }
 
 /** Old public event URLs, now redirected to the members-only pages above. */
