@@ -8,6 +8,7 @@ import { LicenceCard } from '@/components/members/LicenceCard'
 import { LicenceSlipPreview } from '@/components/members/LicenceSlipPreview'
 import { BeltJourney } from '@/components/members/BeltJourney'
 import { competitionLink } from '@/lib/members/competition-link'
+import { sortCompetitionsNewestFirst } from '@/lib/members/competitions-order'
 
 function beltBadgeClass(belt: string | null): string {
   if (!belt) return 'bg-gray-100 text-gray-600'
@@ -48,7 +49,12 @@ export default async function MembersPortalPage() {
   const data = await getMemberPortalData()
   if (!data) redirect('/members')
 
-  const { profile, gradings, attendance, competitions, courses } = data
+  const { profile, gradings, attendance, competitions: competitionsRaw, courses } = data
+  const competitions = sortCompetitionsNewestFirst(
+    (Array.isArray(competitionsRaw) ? competitionsRaw : []) as {
+      id: number; competitionName: string; competitionDate: string; category: string | null; result: string | null; medal: string | null; sourceUrl?: string | null
+    }[],
+  )
   const [slip, awardsData, photoStatus] = await Promise.all([getMemberLicenceSlipMeta(), getMemberAwards(), getMemberPhotoStatus()])
 
   return (
