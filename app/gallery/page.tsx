@@ -1,6 +1,7 @@
 'use client'
 
 import SmartImage from '@/components/media/SmartImage'
+import { heicProxySrc, isHeicUrl } from '@/lib/opt-image'
 import { useState, useEffect } from 'react'
 
 interface Album {
@@ -190,7 +191,7 @@ export default function GalleryPage() {
       {selectedAlbum && (
         <div
           className="fixed inset-0 z-40 bg-black/60 flex items-start justify-center p-4 pt-16 overflow-y-auto"
-          onClick={() => { setSelectedAlbum(null); setAlbumPhotos([]); }}
+          onClick={() => { setSelectedAlbum(null); setAlbumPhotos([]); setLightbox(null); }}
         >
           <div
             className="bg-white rounded-3xl w-full max-w-5xl shadow-2xl"
@@ -209,7 +210,7 @@ export default function GalleryPage() {
                 )}
               </div>
               <button
-                onClick={() => { setSelectedAlbum(null); setAlbumPhotos([]); }}
+                onClick={() => { setSelectedAlbum(null); setAlbumPhotos([]); setLightbox(null); }}
                 className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 hover:bg-gray-200 transition-colors text-lg leading-none"
               >
                 ×
@@ -275,15 +276,18 @@ export default function GalleryPage() {
               {lightbox.caption}
             </p>
           )}
-          <div className="relative max-w-5xl max-h-[90vh] w-full h-full">
-            <SmartImage
-              src={lightbox.url}
-              alt={lightbox.caption ?? lightbox.filename}
-              fill
-              className="object-contain"
-              sizes="(max-width: 1280px) 100vw, 1280px"
-            />
-          </div>
+          {/*
+            Plain eager <img>, not a lazy-loaded next/image in a full-screen overlay.
+            After the album grid is scrolled, Safari often never starts a lazy
+            image in this overlay, so the 4th/5th/6th photo looks blank.
+          */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            key={lightbox.id}
+            src={isHeicUrl(lightbox.url) ? heicProxySrc(lightbox.url, 1920) : lightbox.url}
+            alt={lightbox.caption ?? lightbox.filename}
+            className="max-w-full max-h-[90vh] w-auto h-auto object-contain"
+          />
         </div>
       )}
     </div>
