@@ -76,6 +76,7 @@ export const headerAboutLinks: SiteNavLink[] = [
   { href: '/gallery', label: 'Gallery' },
   { href: '/safeguarding', label: 'Safeguarding' },
   { href: '/hall-of-fame', label: 'Hall of Fame' },
+  { href: '/league-champions', label: 'League Champions' },
 ]
 
 /**
