@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { pageMeta } from '@/lib/seo'
 import TrialClassForm from '@/components/forms/TrialClassForm'
 import { CheckCircle } from 'lucide-react'
@@ -34,6 +35,10 @@ export default function TrialClassPage() {
           </h1>
           <p className="text-xl text-gray-500 max-w-2xl">
             Book a £10 trial class and see what Forza is about. No kit, no commitment — come and try it out, then ask questions.
+          </p>
+          <p className="text-base text-gray-500 max-w-2xl mt-4">
+            Questions before you book? Read the{' '}
+            <Link href="/faq" className="text-[#dc2626] font-medium hover:underline">FAQ</Link>.
           </p>
         </div>
       </section>

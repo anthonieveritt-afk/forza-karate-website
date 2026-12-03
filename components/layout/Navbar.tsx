@@ -2,42 +2,90 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { useEffect, useRef, useState } from 'react'
-import { Menu, X, ChevronDown, ChevronLeft } from 'lucide-react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { Menu, X, ChevronDown } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
-import { membersCoreLinks, membersEventLinks as eventLinks, externalProps } from '@/lib/members/links'
-import { siteNavColumns } from '@/lib/site-nav'
+import {
+  headerAboutLinks,
+  headerClassProgrammes,
+  headerContactLinks,
+  headerEventsLinks,
+  headerMembersLinks,
+  headerVenues,
+  TRIAL_BOOKING_HREF,
+  TRIAL_BOOKING_LABEL,
+  type HeaderVenue,
+  type SiteNavLink,
+} from '@/lib/site-nav'
 
 const linkClass = 'text-sm font-medium text-gray-600 hover:text-[#111111] transition-colors whitespace-nowrap'
 const dropdownLinkClass =
   'block px-4 py-2.5 text-sm text-gray-600 hover:bg-[#fafaf9] hover:text-[#dc2626] transition-colors'
-const megaLinkClass = 'block py-1 text-sm text-gray-600 hover:text-[#dc2626] transition-colors'
+const mobileLinkClass = 'block text-sm font-medium text-gray-600 hover:text-[#dc2626] py-1.5 transition-colors'
+const mobileHeadingClass = 'text-xs font-semibold text-gray-400 uppercase tracking-wider py-2'
+
+type MenuId = 'find-a-class' | 'about' | 'events' | 'members' | 'contact'
+
+function programmeLabel(label: string, ageRange?: string) {
+  return ageRange ? `${label} (${ageRange})` : label
+}
+
+function VenueTimes({ venue, onNavigate }: { venue: HeaderVenue; onNavigate?: () => void }) {
+  return (
+    <div>
+      <Link
+        href={venue.href}
+        className="text-sm font-semibold text-[#111111] hover:text-[#dc2626] transition-colors"
+        onClick={onNavigate}
+      >
+        {venue.label}
+      </Link>
+      <ul className="mt-2 space-y-1.5">
+        {venue.timetable.map((slot) => (
+          <li key={`${venue.href}-${slot.day}-${slot.time}`} className="text-xs text-gray-500 leading-snug">
+            <span className="font-medium text-gray-600">
+              {slot.day} {slot.time}
+            </span>
+            <span className="block">{slot.desc}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
 
 export default function Navbar() {
-  const [open, setOpen] = useState(false)
-  const [eventsOpen, setEventsOpen] = useState(false)
-  const [megaOpen, setMegaOpen] = useState(false)
-  const megaRef = useRef<HTMLDivElement>(null)
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [openMenu, setOpenMenu] = useState<MenuId | null>(null)
+  const navRef = useRef<HTMLDivElement>(null)
+  const reactId = useId()
 
-  function closeMobile() {
-    setOpen(false)
-    setEventsOpen(false)
+  function closeMenus() {
+    setOpenMenu(null)
   }
 
-  function closeMega() {
-    setMegaOpen(false)
+  function closeMobile() {
+    setDrawerOpen(false)
+    setOpenMenu(null)
+  }
+
+  function toggleMenu(id: MenuId) {
+    setOpenMenu((current) => (current === id ? null : id))
   }
 
   useEffect(() => {
-    if (!megaOpen) return
+    if (!openMenu && !drawerOpen) return
 
     function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') closeMega()
+      if (event.key === 'Escape') {
+        closeMenus()
+        if (drawerOpen) setDrawerOpen(false)
+      }
     }
 
     function onPointerDown(event: MouseEvent) {
-      if (megaRef.current && !megaRef.current.contains(event.target as Node)) {
-        closeMega()
+      if (navRef.current && !navRef.current.contains(event.target as Node)) {
+        closeMenus()
       }
     }
 
@@ -47,178 +95,206 @@ export default function Navbar() {
       document.removeEventListener('keydown', onKey)
       document.removeEventListener('mousedown', onPointerDown)
     }
-  }, [megaOpen])
+  }, [openMenu, drawerOpen])
+
+  function menuPanelId(id: MenuId) {
+    return `${reactId}-${id}-menu`
+  }
+
+  function Dropdown({
+    id,
+    label,
+    children,
+    widthClass = 'w-56',
+  }: {
+    id: MenuId
+    label: string
+    children: ReactNode
+    widthClass?: string
+  }) {
+    const isOpen = openMenu === id
+    return (
+      <div
+        className="relative"
+        onMouseEnter={() => setOpenMenu(id)}
+        onMouseLeave={() => setOpenMenu((current) => (current === id ? null : current))}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node)) {
+            setOpenMenu((current) => (current === id ? null : current))
+          }
+        }}
+      >
+        <button
+          type="button"
+          className={`flex items-center gap-1 ${linkClass}`}
+          aria-expanded={isOpen}
+          aria-haspopup="true"
+          aria-controls={menuPanelId(id)}
+          onClick={() => toggleMenu(id)}
+        >
+          {label}{' '}
+          <ChevronDown
+            className={`h-3.5 w-3.5 mt-0.5 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+            aria-hidden
+          />
+        </button>
+        <div
+          id={menuPanelId(id)}
+          className={`absolute top-full left-0 pt-2 z-50 ${widthClass} ${
+            isOpen ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
+          }`}
+          aria-hidden={!isOpen}
+        >
+          <div className="bg-white border border-black/8 rounded-xl shadow-lg overflow-hidden">{children}</div>
+        </div>
+      </div>
+    )
+  }
+
+  const trialButton = (
+    <Button asChild size="sm">
+      <Link href={TRIAL_BOOKING_HREF} onClick={closeMobile}>
+        {TRIAL_BOOKING_LABEL}
+      </Link>
+    </Button>
+  )
 
   return (
     <header className="sticky top-0 z-50 bg-white border-b border-black/8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between py-1">
-          {/* Logo */}
-          <Link href="/" className="flex items-center">
-            <Image src="/forza-logo.webp" alt="Forza Karate Club" width={200} height={80} className="h-[45px] md:h-[80px] w-auto object-contain" priority />
+        <div ref={navRef} className="flex items-center justify-between py-1 gap-3">
+          <Link href="/" className="flex items-center shrink-0">
+            <Image
+              src="/forza-logo.webp"
+              alt="Forza Karate Club"
+              width={200}
+              height={80}
+              className="h-[45px] md:h-[80px] w-auto object-contain"
+              priority
+            />
           </Link>
 
-          {/* Desktop nav */}
-          <nav className="hidden xl:flex items-center gap-7 flex-nowrap" aria-label="Main">
-            <div
-              ref={megaRef}
-              className="relative flex items-center gap-7"
-              onMouseEnter={() => setMegaOpen(true)}
-              onMouseLeave={() => setMegaOpen(false)}
-              onBlur={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget as Node)) {
-                  closeMega()
-                }
-              }}
-            >
-              {siteNavColumns.map((column) => (
-                <button
-                  key={column.heading}
-                  type="button"
-                  className={`flex items-center gap-1 ${linkClass}`}
-                  aria-expanded={megaOpen}
-                  aria-haspopup="true"
-                  aria-controls="site-mega-menu"
-                  onClick={() => setMegaOpen((current) => !current)}
-                  onFocus={() => setMegaOpen(true)}
-                >
-                  {column.heading} <ChevronDown className={`h-3.5 w-3.5 mt-0.5 transition-transform ${megaOpen ? 'rotate-180' : ''}`} aria-hidden />
-                </button>
-              ))}
-
-              <div
-                id="site-mega-menu"
-                className={`absolute top-full left-1/2 -translate-x-1/2 pt-2 w-[46rem] max-w-[min(46rem,calc(100vw-2rem))] z-50 ${
-                  megaOpen ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
-                }`}
-                aria-hidden={!megaOpen}
-              >
-                <div className="bg-white border border-black/8 rounded-xl shadow-lg overflow-hidden grid grid-cols-3 p-5">
-                  {siteNavColumns.map((column) => (
-                    <div key={column.heading} role="group" aria-labelledby={`mega-${column.heading}`} className="px-4">
-                      <p id={`mega-${column.heading}`} className="text-sm font-semibold text-[#111111] mb-3">
-                        {column.heading}
-                      </p>
-                      <ul className="space-y-1">
-                        {column.links.map((link) => (
-                          <li key={link.href}>
-                            <Link href={link.href} className={megaLinkClass}>
-                              {link.label}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+          <nav className="hidden xl:flex items-center gap-6 flex-nowrap" aria-label="Main">
+            <Dropdown id="find-a-class" label="Find a Class" widthClass="w-[36rem] max-w-[min(36rem,calc(100vw-2rem))]">
+              <div className="p-5">
+                <div className="grid grid-cols-2 gap-6">
+                  {headerVenues.map((venue) => (
+                    <VenueTimes key={venue.href} venue={venue} onNavigate={closeMenus} />
                   ))}
                 </div>
-              </div>
-            </div>
-
-            {/* Members dropdown */}
-            <div className="relative group">
-              <button className="flex items-center gap-1 text-sm font-medium text-gray-600 hover:text-[#111111] transition-colors whitespace-nowrap">
-                Members <ChevronDown className="h-3.5 w-3.5 mt-0.5" />
-              </button>
-              <div className="absolute top-full left-0 mt-2 w-56 bg-white border border-black/8 rounded-xl shadow-lg overflow-visible opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 z-50">
-
-                {/* Core links */}
-                {membersCoreLinks.map(link => (
-                  <Link key={link.href} href={link.href} {...externalProps(link)} className={dropdownLinkClass}>
-                    {link.label}{link.external && <span aria-hidden> ↗</span>}
-                  </Link>
-                ))}
-
-                {/* Events sub-menu */}
-                <div className="relative group/events border-t border-black/5">
-                  <button className="w-full flex items-center justify-between px-4 py-2.5 text-sm text-gray-600 hover:bg-[#fafaf9] hover:text-[#dc2626] transition-colors">
-                    <span className="flex items-center gap-1"><ChevronLeft className="h-3.5 w-3.5" />Events</span>
-                  </button>
-                  <div className="absolute right-full top-0 mr-1 w-64 bg-white border border-black/8 rounded-xl shadow-lg overflow-hidden opacity-0 invisible group-hover/events:opacity-100 group-hover/events:visible transition-all duration-150">
-                    {eventLinks.map(link => (
-                      <Link key={link.href} href={link.href} {...externalProps(link)} className={dropdownLinkClass}>
-                        {link.label}{link.external && <span aria-hidden> ↗</span>}
+                <ul className="mt-5 pt-4 border-t border-black/5 grid grid-cols-2 gap-x-4">
+                  {headerClassProgrammes.map((programme) => (
+                    <li key={programme.href}>
+                      <Link href={programme.href} className={dropdownLinkClass} onClick={closeMenus}>
+                        {programmeLabel(programme.label, programme.ageRange)}
                       </Link>
-                    ))}
-                  </div>
-                </div>
-
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </div>
+            </Dropdown>
+
+            <Dropdown id="about" label="About Forza">
+              {headerAboutLinks.map((link) => (
+                <Link key={link.href} href={link.href} className={dropdownLinkClass} onClick={closeMenus}>
+                  {link.label}
+                </Link>
+              ))}
+            </Dropdown>
+
+            <Dropdown id="events" label="Events" widthClass="w-64">
+              {headerEventsLinks.map((link) => (
+                <Link key={link.href} href={link.href} className={dropdownLinkClass} onClick={closeMenus}>
+                  {link.label}
+                </Link>
+              ))}
+            </Dropdown>
+
+            <Dropdown id="members" label="Members" widthClass="w-56">
+              {headerMembersLinks.map((link) => (
+                <Link key={link.href} href={link.href} className={dropdownLinkClass} onClick={closeMenus}>
+                  {link.label}
+                </Link>
+              ))}
+            </Dropdown>
+
+            <Dropdown id="contact" label="Contact" widthClass="w-44">
+              {headerContactLinks.map((link) => (
+                <Link key={link.href} href={link.href} className={dropdownLinkClass} onClick={closeMenus}>
+                  {link.label}
+                </Link>
+              ))}
+            </Dropdown>
           </nav>
 
-          {/* CTA */}
-          <div className="hidden xl:block">
-            <Button asChild size="sm"><Link href="/trial-class">Book a Trial</Link></Button>
+          <div className="flex items-center gap-2 shrink-0">
+            {trialButton}
+            <button
+              type="button"
+              className="xl:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
+              onClick={() => setDrawerOpen(!drawerOpen)}
+              aria-label={drawerOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={drawerOpen}
+              aria-controls="mobile-menu"
+            >
+              {drawerOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
           </div>
-
-          {/* Mobile toggle */}
-          <button
-            className="xl:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
-            onClick={() => setOpen(!open)}
-            aria-label={open ? 'Close menu' : 'Open menu'}
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-          >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
         </div>
       </div>
 
-      {/* Mobile nav */}
-      {open && (
+      {drawerOpen && (
         <div id="mobile-menu" className="xl:hidden border-t border-black/8 bg-white">
           <div className="px-4 py-4 flex flex-col gap-3">
-            {siteNavColumns.map((column) => (
-              <div key={column.heading}>
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider py-2">{column.heading}</p>
-                {column.links.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="block text-sm font-medium text-gray-600 hover:text-[#dc2626] py-1.5 transition-colors"
-                    onClick={closeMobile}
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-              </div>
-            ))}
-
-            <div className="pt-1 border-t border-black/5">
-              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider py-2">Members</p>
-              {membersCoreLinks.map(link => (
-                <Link key={link.href} href={link.href} {...externalProps(link)} className="block text-sm font-medium text-gray-600 hover:text-[#dc2626] py-1.5 transition-colors" onClick={closeMobile}>
-                  {link.label}{link.external && <span aria-hidden> ↗</span>}
+            <MobileGroup heading="Find a Class">
+              {headerVenues.map((venue) => (
+                <div key={venue.href} className="py-2">
+                  <VenueTimes venue={venue} onNavigate={closeMobile} />
+                </div>
+              ))}
+              {headerClassProgrammes.map((programme) => (
+                <Link
+                  key={programme.href}
+                  href={programme.href}
+                  className={mobileLinkClass}
+                  onClick={closeMobile}
+                >
+                  {programmeLabel(programme.label, programme.ageRange)}
                 </Link>
               ))}
+            </MobileGroup>
 
-              {/* Events accordion on mobile */}
-              <button
-                className="w-full flex items-center justify-between text-sm font-medium text-gray-600 py-1.5 mt-1"
-                onClick={() => setEventsOpen(!eventsOpen)}
-              >
-                <span>Events</span>
-                <ChevronDown className={`h-4 w-4 transition-transform ${eventsOpen ? 'rotate-180' : ''}`} />
-              </button>
-              {eventsOpen && (
-                <div className="pl-3 border-l border-black/8 ml-1 mt-1 space-y-1">
-                  {eventLinks.map(link => (
-                    <Link key={link.href} href={link.href} {...externalProps(link)} className="block text-sm text-gray-500 hover:text-[#dc2626] py-1 transition-colors" onClick={closeMobile}>
-                      {link.label}{link.external && <span aria-hidden> ↗</span>}
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className="pt-2">
-              <Button asChild size="sm" className="w-full">
-                <Link href="/trial-class" onClick={closeMobile}>Book a Trial</Link>
-              </Button>
-            </div>
+            <MobileGroup heading="About Forza" links={headerAboutLinks} onNavigate={closeMobile} />
+            <MobileGroup heading="Events" links={headerEventsLinks} onNavigate={closeMobile} />
+            <MobileGroup heading="Members" links={headerMembersLinks} onNavigate={closeMobile} />
+            <MobileGroup heading="Contact" links={headerContactLinks} onNavigate={closeMobile} />
           </div>
         </div>
       )}
     </header>
+  )
+}
+
+function MobileGroup({
+  heading,
+  links,
+  children,
+  onNavigate,
+}: {
+  heading: string
+  links?: SiteNavLink[]
+  children?: React.ReactNode
+  onNavigate?: () => void
+}) {
+  return (
+    <div>
+      <p className={mobileHeadingClass}>{heading}</p>
+      {links?.map((link) => (
+        <Link key={`${heading}-${link.href}`} href={link.href} className={mobileLinkClass} onClick={onNavigate}>
+          {link.label}
+        </Link>
+      ))}
+      {children}
+    </div>
   )
 }
