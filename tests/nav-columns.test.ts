@@ -3,8 +3,7 @@ import { readFileSync } from 'fs'
 import {
   siteNavColumns,
   siteNavLinks,
-  headerVenues,
-  headerClassProgrammes,
+  headerFindAClassLinks,
   headerAboutLinks,
   headerEventsLinks,
   headerMembersLinks,
@@ -14,7 +13,6 @@ import {
   TRIAL_BOOKING_HREF,
   TRIAL_BOOKING_LABEL,
 } from '@/lib/site-nav'
-import { RAYLEIGH_TIMETABLE, UPMINSTER_TIMETABLE } from '@/lib/seo'
 
 const navbar = readFileSync('components/layout/Navbar.tsx', 'utf8')
 const footer = readFileSync('components/layout/Footer.tsx', 'utf8')
@@ -95,25 +93,24 @@ describe('Header uses the five-item menu plus a trial button', () => {
     expect(navbar).toContain('label="Contact"')
   })
 
-  it('puts Rayleigh then Upminster first in Find a Class, with timetable days, times and ages', () => {
-    expect(headerVenues.map((venue) => venue.label)).toEqual(['Rayleigh', 'Upminster'])
-    expect(headerVenues[0].href).toBe('/dojos/rayleigh')
-    expect(headerVenues[1].href).toBe('/dojos/upminster')
-    expect(headerVenues[0].timetable).toEqual(RAYLEIGH_TIMETABLE)
-    expect(headerVenues[1].timetable).toEqual(UPMINSTER_TIMETABLE)
-    expect(navbar).toContain('headerVenues')
-    expect(navbar).toContain('slot.day')
-    expect(navbar).toContain('slot.time')
-    expect(navbar).toContain('slot.desc')
-  })
-
-  it('uses the site age ranges for class programmes', () => {
-    expect(headerClassProgrammes).toEqual([
-      { href: '/classes/ninjas', label: 'Forza Ninjas', ageRange: '4–6' },
-      { href: '/classes/juniors', label: 'Kids / Juniors', ageRange: '7–10' },
-      { href: '/classes/seniors', label: 'Forza Club', ageRange: '11+ and adults' },
+  it('shows only plain page links in every dropdown, with no class times or timetable panels', () => {
+    expect(headerFindAClassLinks).toEqual([
+      { href: '/dojos/rayleigh', label: 'Rayleigh' },
+      { href: '/dojos/upminster', label: 'Upminster' },
+      { href: '/classes/ninjas', label: 'Forza Ninjas (4–6)' },
+      { href: '/classes/juniors', label: 'Kids / Juniors (7–10)' },
+      { href: '/classes/seniors', label: 'Forza Club (11+)' },
       { href: '/classes', label: 'All classes' },
     ])
+    expect(navbar).toContain('headerFindAClassLinks')
+    expect(navbar).not.toContain('headerVenues')
+    expect(navbar).not.toContain('VenueTimes')
+    expect(navbar).not.toContain('slot.day')
+    expect(navbar).not.toContain('slot.time')
+    expect(navbar).not.toContain('slot.desc')
+    expect(navbar).not.toContain('timetable')
+    expect(navbar).not.toMatch(/6:15|7:00pm|3:40|10:00|4:30pm|After-school/)
+    expect(navbar).not.toContain('grid grid-cols-2')
   })
 
   it('lists the About, Events, Members and Contact links as requested', () => {

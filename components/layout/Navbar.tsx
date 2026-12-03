@@ -2,19 +2,17 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Menu, X, ChevronDown } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import {
   headerAboutLinks,
-  headerClassProgrammes,
   headerContactLinks,
   headerEventsLinks,
+  headerFindAClassLinks,
   headerMembersLinks,
-  headerVenues,
   TRIAL_BOOKING_HREF,
   TRIAL_BOOKING_LABEL,
-  type HeaderVenue,
   type SiteNavLink,
 } from '@/lib/site-nav'
 
@@ -25,34 +23,6 @@ const mobileLinkClass = 'block text-sm font-medium text-gray-600 hover:text-[#dc
 const mobileHeadingClass = 'text-xs font-semibold text-gray-400 uppercase tracking-wider py-2'
 
 type MenuId = 'find-a-class' | 'about' | 'events' | 'members' | 'contact'
-
-function programmeLabel(label: string, ageRange?: string) {
-  return ageRange ? `${label} (${ageRange})` : label
-}
-
-function VenueTimes({ venue, onNavigate }: { venue: HeaderVenue; onNavigate?: () => void }) {
-  return (
-    <div>
-      <Link
-        href={venue.href}
-        className="text-sm font-semibold text-[#111111] hover:text-[#dc2626] transition-colors"
-        onClick={onNavigate}
-      >
-        {venue.label}
-      </Link>
-      <ul className="mt-2 space-y-1.5">
-        {venue.timetable.map((slot) => (
-          <li key={`${venue.href}-${slot.day}-${slot.time}`} className="text-xs text-gray-500 leading-snug">
-            <span className="font-medium text-gray-600">
-              {slot.day} {slot.time}
-            </span>
-            <span className="block">{slot.desc}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
-}
 
 export default function Navbar() {
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -104,12 +74,12 @@ export default function Navbar() {
   function Dropdown({
     id,
     label,
-    children,
+    links,
     widthClass = 'w-56',
   }: {
     id: MenuId
     label: string
-    children: ReactNode
+    links: SiteNavLink[]
     widthClass?: string
   }) {
     const isOpen = openMenu === id
@@ -145,7 +115,13 @@ export default function Navbar() {
           }`}
           aria-hidden={!isOpen}
         >
-          <div className="bg-white border border-black/8 rounded-xl shadow-lg overflow-hidden">{children}</div>
+          <div className="bg-white border border-black/8 rounded-xl shadow-lg overflow-hidden">
+            {links.map((link) => (
+              <Link key={link.href} href={link.href} className={dropdownLinkClass} onClick={closeMenus}>
+                {link.label}
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
     )
@@ -175,56 +151,11 @@ export default function Navbar() {
           </Link>
 
           <nav className="hidden xl:flex items-center gap-6 flex-nowrap" aria-label="Main">
-            <Dropdown id="find-a-class" label="Find a Class" widthClass="w-[36rem] max-w-[min(36rem,calc(100vw-2rem))]">
-              <div className="p-5">
-                <div className="grid grid-cols-2 gap-6">
-                  {headerVenues.map((venue) => (
-                    <VenueTimes key={venue.href} venue={venue} onNavigate={closeMenus} />
-                  ))}
-                </div>
-                <ul className="mt-5 pt-4 border-t border-black/5 grid grid-cols-2 gap-x-4">
-                  {headerClassProgrammes.map((programme) => (
-                    <li key={programme.href}>
-                      <Link href={programme.href} className={dropdownLinkClass} onClick={closeMenus}>
-                        {programmeLabel(programme.label, programme.ageRange)}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Dropdown>
-
-            <Dropdown id="about" label="About Forza">
-              {headerAboutLinks.map((link) => (
-                <Link key={link.href} href={link.href} className={dropdownLinkClass} onClick={closeMenus}>
-                  {link.label}
-                </Link>
-              ))}
-            </Dropdown>
-
-            <Dropdown id="events" label="Events" widthClass="w-64">
-              {headerEventsLinks.map((link) => (
-                <Link key={link.href} href={link.href} className={dropdownLinkClass} onClick={closeMenus}>
-                  {link.label}
-                </Link>
-              ))}
-            </Dropdown>
-
-            <Dropdown id="members" label="Members" widthClass="w-56">
-              {headerMembersLinks.map((link) => (
-                <Link key={link.href} href={link.href} className={dropdownLinkClass} onClick={closeMenus}>
-                  {link.label}
-                </Link>
-              ))}
-            </Dropdown>
-
-            <Dropdown id="contact" label="Contact" widthClass="w-44">
-              {headerContactLinks.map((link) => (
-                <Link key={link.href} href={link.href} className={dropdownLinkClass} onClick={closeMenus}>
-                  {link.label}
-                </Link>
-              ))}
-            </Dropdown>
+            <Dropdown id="find-a-class" label="Find a Class" links={headerFindAClassLinks} widthClass="w-56" />
+            <Dropdown id="about" label="About Forza" links={headerAboutLinks} />
+            <Dropdown id="events" label="Events" links={headerEventsLinks} widthClass="w-64" />
+            <Dropdown id="members" label="Members" links={headerMembersLinks} />
+            <Dropdown id="contact" label="Contact" links={headerContactLinks} widthClass="w-44" />
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -246,24 +177,7 @@ export default function Navbar() {
       {drawerOpen && (
         <div id="mobile-menu" className="xl:hidden border-t border-black/8 bg-white">
           <div className="px-4 py-4 flex flex-col gap-3">
-            <MobileGroup heading="Find a Class">
-              {headerVenues.map((venue) => (
-                <div key={venue.href} className="py-2">
-                  <VenueTimes venue={venue} onNavigate={closeMobile} />
-                </div>
-              ))}
-              {headerClassProgrammes.map((programme) => (
-                <Link
-                  key={programme.href}
-                  href={programme.href}
-                  className={mobileLinkClass}
-                  onClick={closeMobile}
-                >
-                  {programmeLabel(programme.label, programme.ageRange)}
-                </Link>
-              ))}
-            </MobileGroup>
-
+            <MobileGroup heading="Find a Class" links={headerFindAClassLinks} onNavigate={closeMobile} />
             <MobileGroup heading="About Forza" links={headerAboutLinks} onNavigate={closeMobile} />
             <MobileGroup heading="Events" links={headerEventsLinks} onNavigate={closeMobile} />
             <MobileGroup heading="Members" links={headerMembersLinks} onNavigate={closeMobile} />
@@ -278,23 +192,20 @@ export default function Navbar() {
 function MobileGroup({
   heading,
   links,
-  children,
   onNavigate,
 }: {
   heading: string
-  links?: SiteNavLink[]
-  children?: React.ReactNode
+  links: SiteNavLink[]
   onNavigate?: () => void
 }) {
   return (
     <div>
       <p className={mobileHeadingClass}>{heading}</p>
-      {links?.map((link) => (
+      {links.map((link) => (
         <Link key={`${heading}-${link.href}`} href={link.href} className={mobileLinkClass} onClick={onNavigate}>
           {link.label}
         </Link>
       ))}
-      {children}
     </div>
   )
 }
