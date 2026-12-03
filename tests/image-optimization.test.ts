@@ -50,7 +50,12 @@ describe('image optimization', () => {
     // Grids load the small thumbnail from Forza Office; only the full-screen lightbox loads the 1600px copy.
     expect(gallery).toContain('src={album.coverThumbUrl ?? album.coverPhotoUrl}')
     expect(gallery).toContain('src={photo.thumbUrl ?? photo.url}')
-    expect(gallery).toContain('src={lightbox.url}')
+    expect(gallery).toContain('lightbox.url')
+    // Lightbox must load eagerly: next/image fill defaults to loading=lazy, which
+    // Safari can skip after the album grid is scrolled, leaving a blank viewer.
+    expect(gallery).toContain('key={lightbox.id}')
+    expect(gallery).not.toMatch(/lightbox &&[\s\S]*<SmartImage[\s\S]*fill/)
+    expect(gallery).not.toMatch(/lightbox &&[\s\S]*loading=["']lazy["']/)
 
     const card = readFileSync('components/news/NewsCardImage.tsx', 'utf8')
     expect(card).toContain('SmartImage')
