@@ -1,5 +1,3 @@
-import { RAYLEIGH_TIMETABLE, UPMINSTER_TIMETABLE, type TimetableSlot } from '@/lib/seo'
-
 export type SiteNavLink = {
   href: string
   label: string
@@ -54,16 +52,6 @@ export const siteNavColumns: SiteNavColumn[] = [
 
 export const siteNavLinks: SiteNavLink[] = siteNavColumns.flatMap((column) => column.links)
 
-export type HeaderVenue = {
-  href: string
-  label: string
-  timetable: TimetableSlot[]
-}
-
-export type HeaderProgramme = SiteNavLink & {
-  ageRange?: string
-}
-
 export type HeaderNavGroup = {
   id: string
   label: string
@@ -71,17 +59,13 @@ export type HeaderNavGroup = {
   links?: SiteNavLink[]
 }
 
-/** Venue pages first, with the class days, times and ages already on those pages. */
-export const headerVenues: HeaderVenue[] = [
-  { href: '/dojos/rayleigh', label: 'Rayleigh', timetable: RAYLEIGH_TIMETABLE },
-  { href: '/dojos/upminster', label: 'Upminster', timetable: UPMINSTER_TIMETABLE },
-]
-
-/** Age ranges match the class pages: Ninjas 4–6, Juniors 7–10, Forza Club 11+ (adults welcome). */
-export const headerClassProgrammes: HeaderProgramme[] = [
-  { href: '/classes/ninjas', label: 'Forza Ninjas', ageRange: '4–6' },
-  { href: '/classes/juniors', label: 'Kids / Juniors', ageRange: '7–10' },
-  { href: '/classes/seniors', label: 'Forza Club', ageRange: '11+ and adults' },
+/** Plain page links only — no class days, times or timetable panels. */
+export const headerFindAClassLinks: SiteNavLink[] = [
+  { href: '/dojos/rayleigh', label: 'Rayleigh' },
+  { href: '/dojos/upminster', label: 'Upminster' },
+  { href: '/classes/ninjas', label: 'Forza Ninjas (4–6)' },
+  { href: '/classes/juniors', label: 'Kids / Juniors (7–10)' },
+  { href: '/classes/seniors', label: 'Forza Club (11+)' },
   { href: '/classes', label: 'All classes' },
 ]
 
@@ -123,7 +107,7 @@ export const headerContactLinks: SiteNavLink[] = [
 ]
 
 export const headerNavGroups: HeaderNavGroup[] = [
-  { id: 'find-a-class', label: 'Find a Class' },
+  { id: 'find-a-class', label: 'Find a Class', links: headerFindAClassLinks },
   { id: 'about', label: 'About Forza', links: headerAboutLinks },
   { id: 'events', label: 'Events', links: headerEventsLinks },
   { id: 'members', label: 'Members', links: headerMembersLinks },
@@ -134,8 +118,7 @@ export const TRIAL_BOOKING_HREF = '/trial-class'
 export const TRIAL_BOOKING_LABEL = 'Book a £10 Trial'
 
 export const headerNavHrefs: string[] = [
-  ...headerVenues.map((venue) => venue.href),
-  ...headerClassProgrammes.map((programme) => programme.href),
+  ...headerFindAClassLinks.map((link) => link.href),
   ...headerAboutLinks.map((link) => link.href),
   ...headerEventsLinks.map((link) => link.href),
   ...headerMembersLinks.map((link) => link.href),
