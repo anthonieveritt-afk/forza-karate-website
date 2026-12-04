@@ -7,6 +7,7 @@ import MembersArea from '@/components/members/MembersArea'
 import { LicenceCard } from '@/components/members/LicenceCard'
 import { LicenceSlipPreview } from '@/components/members/LicenceSlipPreview'
 import { BeltJourney } from '@/components/members/BeltJourney'
+import { cleanLeagueRows, leagueLine, isLeagueAttendance } from '@/lib/members/fikc-league'
 import { competitionLink } from '@/lib/members/competition-link'
 import { sortCompetitionsNewestFirst } from '@/lib/members/competitions-order'
 
@@ -55,6 +56,7 @@ export default async function MembersPortalPage() {
       id: number; competitionName: string; competitionDate: string; category: string | null; result: string | null; medal: string | null; sourceUrl?: string | null
     }[],
   )
+  const leagueRows = cleanLeagueRows((data as { fikcLeague?: unknown }).fikcLeague)
   const [slip, awardsData, photoStatus] = await Promise.all([getMemberLicenceSlipMeta(), getMemberAwards(), getMemberPhotoStatus()])
 
   return (
@@ -150,12 +152,19 @@ export default async function MembersPortalPage() {
           </div>
 
           {/* Competitions detail */}
-          {competitions.length > 0 && (
+          {(competitions.length > 0 || leagueRows.length > 0) && (
             <div className="bg-white rounded-2xl border border-black/8 p-8 shadow-sm">
               <div className="flex items-center gap-2 mb-6">
                 <div className="w-6 h-0.5 bg-[#dc2626]" />
                 <h2 className="text-lg font-bold text-[#111111]">Competitions</h2>
               </div>
+              {leagueRows.length > 0 && (
+                <div className="mb-4 space-y-2" data-testid="fikc-league">
+                  {leagueRows.map((r) => (
+                    <p key={`${r.season}-${r.division}`} className="text-sm font-semibold text-blue-900 bg-blue-50 border border-blue-100 rounded-xl px-4 py-3">{leagueLine(r)}</p>
+                  ))}
+                </div>
+              )}
               <div className="space-y-3">
                 {competitions.map((c: { id: number; competitionName: string; competitionDate: string; category: string | null; result: string | null; medal: string | null; sourceUrl?: string | null }) => {
                   const href = competitionLink(c.sourceUrl)
@@ -171,7 +180,9 @@ export default async function MembersPortalPage() {
                       </div>
                       <div className="text-right shrink-0">
                         <p className="text-xs text-gray-400">{formatDate(c.competitionDate)}</p>
-                        {c.result && <p className="text-xs font-medium text-[#111111] mt-0.5">{c.result}</p>}
+                        {c.result && (isLeagueAttendance(c)
+                          ? <p className="text-xs font-semibold text-blue-700 mt-0.5">{c.result}</p>
+                          : <p className="text-xs font-medium text-[#111111] mt-0.5">{c.result}</p>)}
                       </div>
                     </>
                   )
