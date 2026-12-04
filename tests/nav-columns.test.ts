@@ -121,7 +121,6 @@ describe('Header uses the five-item menu plus a trial button', () => {
       { href: '/gallery', label: 'Gallery' },
       { href: '/safeguarding', label: 'Safeguarding' },
       { href: '/hall-of-fame', label: 'Hall of Fame' },
-      { href: '/league-champions', label: 'League Champions' },
     ])
 
     expect(headerEventsLinks[0]).toEqual({ href: '/calendar', label: 'Club Calendar' })

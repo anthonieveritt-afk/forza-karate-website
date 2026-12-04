@@ -23,7 +23,6 @@ const routes = [
   '/news',
   '/instructors',
   '/hall-of-fame',
-  '/league-champions',
   '/safeguarding',
   '/privacy-policy',
   '/contact',

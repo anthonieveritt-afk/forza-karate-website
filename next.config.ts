@@ -59,6 +59,8 @@ const nextConfig: NextConfig = {
       { source: '/forza-syllabus-template.html', destination: '/gradings', permanent: false },
       // The Invitational Cup now lives on the FIKC site.
       ...INVITATIONAL_PATHS.map((source) => ({ source, destination: FIKC_URL, permanent: true })),
+      // League champions list now lives on the official FIKC Hall of Fame page.
+      { source: '/league-champions', destination: 'https://fikc.co.uk/hall-of-fame', permanent: true },
       ].map(withOptionalSlash),
       ...legacyRedirects,
       trailingSlashRedirect,
