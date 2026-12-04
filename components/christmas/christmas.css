@@ -1,0 +1,36 @@
+@keyframes forza-snow-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(var(--snow-drift, 20px), 110vh, 0);
+    opacity: 0.7;
+  }
+}
+
+.forza-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.forza-snow-flake {
+  position: absolute;
+  top: 0;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 0 4px 1px rgba(255, 255, 255, 0.55);
+  animation-name: forza-snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forza-snow {
+    display: none;
+  }
+}

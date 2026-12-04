@@ -11,6 +11,8 @@ import { ArrowRight, Shield, Heart, Zap, Users } from 'lucide-react'
 import { formatDate, cardThumbnail } from '@/lib/news'
 import { getAllPosts } from '@/lib/honbu-news'
 import NewsCardImage from '@/components/news/NewsCardImage'
+import ChristmasBanner from '@/components/christmas/ChristmasBanner'
+import ChristmasDecorations from '@/components/christmas/ChristmasDecorations'
 
 export const revalidate = 300
 
@@ -59,7 +61,9 @@ export default async function HomePage() {
   const posts = await getAllPosts()
   return (
     <>
+      <ChristmasBanner />
       <Hero />
+      <ChristmasDecorations />
       <StatsBand />
 
       {/* Classes section */}
