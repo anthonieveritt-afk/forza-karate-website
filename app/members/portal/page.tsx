@@ -59,7 +59,7 @@ export default async function MembersPortalPage() {
 
   return (
     <div className="min-h-screen bg-[#fafaf9]">
-      <MembersArea>
+      <MembersArea hideBack>
         <div className="space-y-8">
 
           {/* Profile card */}

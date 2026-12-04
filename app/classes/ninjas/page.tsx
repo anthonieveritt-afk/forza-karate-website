@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import BackLink from '@/components/ui/BackLink'
 import { pageMeta } from '@/lib/seo'
 import Link from 'next/link'
 import { Button } from '@/components/ui/Button'
@@ -25,6 +26,7 @@ export default function NinjasPage() {
       {/* Hero */}
       <section className="pt-20 pb-16 px-4 sm:px-6 lg:px-8 border-b border-black/5">
         <div className="max-w-7xl mx-auto">
+          <BackLink href="/classes" label="All classes" className="mb-6" />
           <div className="inline-flex items-center rounded-full bg-red-50 text-[#dc2626] text-xs font-semibold px-3 py-1 mb-6">
             Ages 4–6
           </div>
