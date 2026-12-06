@@ -78,9 +78,10 @@ describe('Season window and off switch', () => {
     expect(isWithinChristmasSeason(new Date('2026-06-15T12:00:00Z'))).toBe(false)
   })
 
-  it('is on by default in season, and CHRISTMAS_ENABLED false turns it off', () => {
-    expect(CHRISTMAS_ENABLED).toBe(true)
-    expect(shouldShowChristmasDecorations(new Date('2026-12-04T12:00:00Z'))).toBe(true)
+  it('CHRISTMAS_ENABLED is off, and passing true still shows decorations in season', () => {
+    expect(CHRISTMAS_ENABLED).toBe(false)
+    expect(shouldShowChristmasDecorations(new Date('2026-12-04T12:00:00Z'))).toBe(false)
+    expect(shouldShowChristmasDecorations(new Date('2026-12-04T12:00:00Z'), true)).toBe(true)
     expect(shouldShowChristmasDecorations(new Date('2026-12-04T12:00:00Z'), false)).toBe(false)
     expect(shouldShowChristmasDecorations(new Date('2026-06-15T12:00:00Z'), true)).toBe(false)
     expect(config).toContain('export const CHRISTMAS_ENABLED')
