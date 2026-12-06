@@ -5,8 +5,8 @@
  * They also turn off by themselves outside 1 December to 6 January (UK time, inclusive).
  */
 
-/** Set this to false to hide the decorations at once, even during the season. */
-export const CHRISTMAS_ENABLED = true
+/** Set this to true to show the decorations again during the season. */
+export const CHRISTMAS_ENABLED = false
 
 /** 1 December (month is 1–12). */
 export const CHRISTMAS_SEASON_START = { month: 12, day: 1 } as const
