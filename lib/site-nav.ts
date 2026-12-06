@@ -63,10 +63,6 @@ export type HeaderNavGroup = {
 export const headerFindAClassLinks: SiteNavLink[] = [
   { href: '/dojos/rayleigh', label: 'Rayleigh' },
   { href: '/dojos/upminster', label: 'Upminster' },
-  { href: '/classes/ninjas', label: 'Forza Ninjas (4–6)' },
-  { href: '/classes/juniors', label: 'Kids / Juniors (7–10)' },
-  { href: '/classes/seniors', label: 'Forza Club (11+)' },
-  { href: '/classes', label: 'All classes' },
 ]
 
 export const headerAboutLinks: SiteNavLink[] = [
