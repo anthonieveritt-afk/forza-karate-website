@@ -36,6 +36,9 @@ const nextConfig: NextConfig = {
         source: '/:path((?!_next/).*)\\.(webp|jpg|jpeg|png|avif|gif|svg|ico|mp3|mp4|woff2)',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
       },
+      // Photo archive preview: never indexed (children's photos, consent not confirmed).
+      { source: '/gallery-archive', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+      { source: '/gallery-archive/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
       { source: '/admin', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
       { source: '/admin/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
       {

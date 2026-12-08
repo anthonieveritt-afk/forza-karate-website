@@ -271,6 +271,12 @@ export default function GalleryPage() {
               <p className="text-xl text-gray-500 max-w-2xl">
                 Moments from the mat — competitions, gradings, and everything in between.
               </p>
+              <Link
+                href="/gallery-archive"
+                className="mt-5 inline-flex items-center gap-2 rounded-full border border-black/12 bg-white px-4 py-2 text-sm font-medium text-[#111111] hover:border-black/30 hover:text-[#dc2626] transition-colors"
+              >
+                Photo archive <span aria-hidden>→</span>
+              </Link>
             </>
           )}
         </div>
