@@ -45,6 +45,7 @@ describe('Footer keeps the existing three columns', () => {
       { href: '/instructors', label: 'Instructors' },
       { href: '/hall-of-fame', label: 'Hall of Fame' },
       { href: '/gallery', label: 'Gallery' },
+      { href: '/gallery-archive', label: 'Photo Archive' },
       { href: '/shop', label: 'Shop' },
       { href: '/join', label: 'Join Today' },
     ])
@@ -60,7 +61,7 @@ describe('Footer keeps the existing three columns', () => {
       { href: '/contact', label: 'Contact' },
     ])
 
-    expect(siteNavLinks).toHaveLength(20)
+    expect(siteNavLinks).toHaveLength(21)
     for (const link of siteNavLinks) {
       expect(link.href.startsWith('/')).toBe(true)
       expect(link.href).not.toMatch(/vercel\.app/i)
@@ -115,6 +116,7 @@ describe('Header uses the five-item menu plus a trial button', () => {
       { href: '/team', label: 'Team Forza' },
       { href: '/news', label: 'Club News' },
       { href: '/gallery', label: 'Gallery' },
+      { href: '/gallery-archive', label: 'Photo Archive' },
       { href: '/safeguarding', label: 'Safeguarding' },
       { href: '/hall-of-fame', label: 'Hall of Fame' },
     ])

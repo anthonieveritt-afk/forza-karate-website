@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { ARCHIVE_ALBUMS, archiveAlbum } from '@/lib/gallery-archive'
+import { albumPhotoFiles, albumPhotoCount, ARCHIVE_ALBUMS, archiveAlbum } from '@/lib/gallery-archive'
 import ArchiveAlbumGrid from '@/components/gallery-archive/ArchiveAlbumGrid'
 
 export const dynamicParams = false
@@ -35,12 +35,12 @@ export default async function ArchiveAlbumPage({ params }: { params: Promise<{ a
           </Link>
           <p className="text-sm font-medium text-[#dc2626] uppercase tracking-wider mb-2">{a.section}</p>
           <h1 className="text-4xl sm:text-5xl font-bold text-[#111111] mb-2">{a.title}</h1>
-          <p className="text-gray-500">{a.count} photos</p>
+          <p className="text-gray-500">{albumPhotoCount(a)} photos</p>
         </div>
       </section>
       <section className="py-10 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
-          <ArchiveAlbumGrid slug={a.slug} altBase={a.altBase} count={a.count} />
+          <ArchiveAlbumGrid slug={a.slug} altBase={a.altBase} files={albumPhotoFiles(a)} />
         </div>
       </section>
     </div>

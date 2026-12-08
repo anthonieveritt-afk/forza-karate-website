@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { Card } from '@/components/ui/Card'
-import { ARCHIVE_ALBUMS, thumbUrl } from '@/lib/gallery-archive'
+import { albumPhotoCount, ARCHIVE_ALBUMS, thumbUrl } from '@/lib/gallery-archive'
 
 export default function GalleryArchivePage() {
   return (
@@ -39,7 +39,7 @@ export default function GalleryArchivePage() {
                 <div className="p-5">
                   <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">{album.section}</p>
                   <h2 className="text-lg font-bold text-[#111111] mb-1">{album.title}</h2>
-                  <p className="text-sm text-gray-500 mb-3">{album.count} photos</p>
+                  <p className="text-sm text-gray-500 mb-3">{albumPhotoCount(album)} photos</p>
                   <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[#111111] group-hover:text-[#dc2626] transition-colors">
                     View album <ArrowRight className="h-4 w-4" />
                   </span>

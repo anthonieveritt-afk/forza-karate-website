@@ -31,6 +31,7 @@ export const siteNavColumns: SiteNavColumn[] = [
       { href: '/instructors', label: 'Instructors' },
       { href: '/hall-of-fame', label: 'Hall of Fame' },
       { href: '/gallery', label: 'Gallery' },
+      { href: '/gallery-archive', label: 'Photo Archive' },
       { href: '/shop', label: 'Shop' },
       { href: '/join', label: 'Join Today' },
     ],
@@ -70,6 +71,7 @@ export const headerAboutLinks: SiteNavLink[] = [
   { href: '/team', label: 'Team Forza' },
   { href: '/news', label: 'Club News' },
   { href: '/gallery', label: 'Gallery' },
+  { href: '/gallery-archive', label: 'Photo Archive' },
   { href: '/safeguarding', label: 'Safeguarding' },
   { href: '/hall-of-fame', label: 'Hall of Fame' },
 ]
