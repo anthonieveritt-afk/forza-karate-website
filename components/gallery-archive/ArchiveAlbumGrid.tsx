@@ -4,15 +4,17 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { fullUrl, thumbUrl } from '@/lib/gallery-archive'
 
-type Props = { slug: string; altBase: string; count: number }
+type Props = { slug: string; altBase: string; /** Stored file numbers to show, in order. */ files: number[] }
 
 /** Responsive photo grid (lazy thumbnails) with a lightbox: keyboard, swipe and a close button. */
-export default function ArchiveAlbumGrid({ slug, altBase, count }: Props) {
+export default function ArchiveAlbumGrid({ slug, altBase, files }: Props) {
+  const count = files.length
+  const fileAt = (pos: number) => files[pos - 1]
+  // open = position in `files` (1-based); files[open - 1] = stored file number.
   const [open, setOpen] = useState<number | null>(null)
   const touchX = useRef<number | null>(null)
   const closeBtn = useRef<HTMLButtonElement>(null)
   const lastFocus = useRef<HTMLElement | null>(null)
-  const numbers = Array.from({ length: count }, (_, i) => i + 1)
 
   const step = useCallback(
     (d: number) => setOpen((cur) => (cur === null ? cur : ((cur - 1 + d + count) % count) + 1)),
@@ -43,21 +45,21 @@ export default function ArchiveAlbumGrid({ slug, altBase, count }: Props) {
   return (
     <>
       <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-3" data-testid="archive-grid">
-        {numbers.map((n) => (
+        {files.map((n, idx) => (
           <li key={n}>
             <button
               type="button"
               onClick={(e) => {
                 lastFocus.current = e.currentTarget
-                setOpen(n)
+                setOpen(idx + 1)
               }}
               className="block w-full aspect-square overflow-hidden rounded-xl bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#dc2626]"
-              aria-label={`Open photo ${n} of ${count}`}
+              aria-label={`Open photo ${idx + 1} of ${count}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={thumbUrl(slug, n)}
-                alt={`${altBase} ${n}`}
+                alt={`${altBase} ${idx + 1}`}
                 loading="lazy"
                 decoding="async"
                 className="h-full w-full object-cover hover:scale-105 transition-transform duration-300"
@@ -125,7 +127,7 @@ export default function ArchiveAlbumGrid({ slug, altBase, count }: Props) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             key={open}
-            src={fullUrl(slug, open)}
+            src={fullUrl(slug, fileAt(open))}
             alt={`${altBase} ${open}`}
             decoding="async"
             className="max-h-[90vh] max-w-[94vw] object-contain select-none"
@@ -134,7 +136,7 @@ export default function ArchiveAlbumGrid({ slug, altBase, count }: Props) {
           {count > 1 && (
             // Warm the next photo so swiping feels instant (single request, lightbox size only).
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={fullUrl(slug, (open % count) + 1)} alt="" aria-hidden className="hidden" loading="lazy" />
+            <img src={fullUrl(slug, fileAt((open % count) + 1))} alt="" aria-hidden className="hidden" loading="lazy" />
           )}
           <p className="absolute bottom-4 left-0 right-0 text-center text-sm text-white/70">
             {open} / {count}
