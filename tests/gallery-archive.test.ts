@@ -24,11 +24,12 @@ describe('photo archive (preview only)', () => {
     expect(layout).toMatch(/follow: false/)
     expect(readFileSync('next.config.ts', 'utf8')).toMatch(/\/gallery-archive\/:path\*[^\n]+noindex, nofollow/)
   })
-  it('is not in the sitemap and not linked from the nav or footer', async () => {
+  it('is not in the sitemap and not in the pinned nav or footer menus (linked from the Gallery page only)', async () => {
     expect((await sitemap()).some((e) => e.url.includes('gallery-archive'))).toBe(false)
     for (const f of ['components/layout/Navbar.tsx', 'components/layout/Footer.tsx', 'lib/site-nav.ts']) {
       expect(readFileSync(f, 'utf8')).not.toContain('gallery-archive')
     }
+    expect(readFileSync('app/gallery/page.tsx', 'utf8')).toContain('href="/gallery-archive"')
   })
   it('uses generic alt text with no names and serves only optimised copies', () => {
     for (const a of ARCHIVE_ALBUMS) expect(photoAlt(a, 12)).toMatch(/^Forza Karate [A-Za-z0-9 ]+ photo 12$|^Forza Karate [A-Za-z0-9 ]+ 12$/)
