@@ -1,10 +1,12 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { albumPhotoFiles, albumPhotoCount, ARCHIVE_ALBUMS, archiveAlbum } from '@/lib/gallery-archive'
+import { ARCHIVE_ALBUMS } from '@/lib/gallery-archive'
+import { loadArchiveAlbum } from '@/lib/office-gallery'
 import ArchiveAlbumGrid from '@/components/gallery-archive/ArchiveAlbumGrid'
 
-export const dynamicParams = false
+// Albums come from Forza Office (refreshed every minute); new archive albums made there work too.
+export const revalidate = 60
 
 export function generateStaticParams() {
   return ARCHIVE_ALBUMS.map((a) => ({ album: a.slug }))
@@ -12,7 +14,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ album: string }> }): Promise<Metadata> {
   const { album } = await params
-  const a = archiveAlbum(album)
+  const a = await loadArchiveAlbum(album)
   return {
     title: a ? `${a.title} photos` : 'Photo archive',
     robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
@@ -21,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ album: st
 
 export default async function ArchiveAlbumPage({ params }: { params: Promise<{ album: string }> }) {
   const { album } = await params
-  const a = archiveAlbum(album)
+  const a = await loadArchiveAlbum(album)
   if (!a) notFound()
   return (
     <div className="bg-white">
@@ -35,12 +37,16 @@ export default async function ArchiveAlbumPage({ params }: { params: Promise<{ a
           </Link>
           <p className="text-sm font-medium text-[#dc2626] uppercase tracking-wider mb-2">{a.section}</p>
           <h1 className="text-4xl sm:text-5xl font-bold text-[#111111] mb-2">{a.title}</h1>
-          <p className="text-gray-500">{albumPhotoCount(a)} photos</p>
+          <p className="text-gray-500">{a.photos.length} photos</p>
         </div>
       </section>
       <section className="py-10 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
-          <ArchiveAlbumGrid slug={a.slug} altBase={a.altBase} files={albumPhotoFiles(a)} />
+          {a.photos.length ? (
+            <ArchiveAlbumGrid altBase={a.altBase} photos={a.photos} />
+          ) : (
+            <p className="text-gray-500">No photos in this album yet.</p>
+          )}
         </div>
       </section>
     </div>

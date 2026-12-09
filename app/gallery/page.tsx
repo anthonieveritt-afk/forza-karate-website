@@ -12,6 +12,7 @@ import {
   thumbSources,
   type GalleryRoute,
 } from '@/lib/gallery-images'
+import { OFFICE_API_BASE } from '@/lib/office-gallery'
 
 interface Album {
   id: number
@@ -35,7 +36,8 @@ interface Photo {
   caption: string | null
 }
 
-const API_BASE = 'https://forza-club-honbu-production.up.railway.app'
+// Forza Office public API (current gallery albums only; Photo archive albums are on /gallery-archive).
+const API_BASE = OFFICE_API_BASE
 
 const CATEGORY_LABELS: Record<string, string> = {
   club:        'Club',
