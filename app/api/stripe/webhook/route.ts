@@ -9,6 +9,7 @@ import { clubNotifyHtml, parentConfirmationHtml, withSessionDetails, type TrialI
 import { claimOnce, releaseOnce } from '@/lib/paid/once'
 import { recordCardPaid } from '@/lib/gocardless/fulfil'
 import { postPaidGradingToHonbu } from '@/lib/paid/honbu-grading'
+import { buildOfficeShopOrder, fetchShopLineItems, isShopSession, postShopOrderToOffice } from '@/lib/shop/office-order'
 
 // Stripe → POST /api/stripe/webhook, event: checkout.session.completed
 // Signing secret: FORZA_STRIPE_WEBHOOK_SECRET (whsec_…)
@@ -101,7 +102,8 @@ export async function POST(req: NextRequest) {
     const s = event.data.object as Stripe.Checkout.Session
     const kind = s.metadata?.kind
     if (s.payment_status !== 'paid' && kind !== 'video') return NextResponse.json({ received: true, skipped: 'unpaid' })
-    if (kind !== 'trial' && kind !== 'guide' && kind !== 'video' && kind !== 'membership' && kind !== 'grading' && kind !== 'sporting') return NextResponse.json({ received: true, skipped: 'not ours' })
+    const shop = isShopSession(s)
+    if (!shop && kind !== 'trial' && kind !== 'guide' && kind !== 'video' && kind !== 'membership' && kind !== 'grading' && kind !== 'sporting') return NextResponse.json({ received: true, skipped: 'not ours' })
 
     // Idempotency: one checkout session = one set of emails, however often Stripe delivers it.
     const onceKey = `checkout-${s.id}`
@@ -110,7 +112,13 @@ export async function POST(req: NextRequest) {
     if (claim === 'unavailable') console.warn('[stripe-webhook] once-marker unavailable; processing without duplicate protection', s.id)
 
     try {
-      if (kind === 'trial') await handleTrial(s)
+      if (shop) {
+        // Website shop order → Forza Office (Shop → Orders). Office skips sessions it already has.
+        const lineItems = await fetchShopLineItems(stripe, s.id)
+        const r = await postShopOrderToOffice(buildOfficeShopOrder(s, lineItems))
+        if (!r.ok) throw new Error(`Forza Office shop order hand-off failed: ${r.status ?? ''} ${r.detail ?? ''}`)
+      }
+      else if (kind === 'trial') await handleTrial(s)
       else if (kind === 'grading') {
         const m = (s.metadata ?? {}) as Record<string, string>
         const h = await postPaidGradingToHonbu(m, s.id, s.amount_total ?? 0)
