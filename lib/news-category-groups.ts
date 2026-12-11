@@ -88,6 +88,7 @@ export const NEWS_CATEGORY_GROUP_DEFS: { id: string; label: string; slugs: reado
       'kata-training',
       'kata',
       'kumite',
+      'courses',
       'sport-karate-coaching',
       'masterclass-events',
       'molly-samuel-leport-m-b-e',
