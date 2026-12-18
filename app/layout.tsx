@@ -9,6 +9,7 @@ import { CartProvider } from '@/lib/cart-context'
 import { SITE_URL, orgSchema } from '@/lib/seo'
 import { Analytics } from '@vercel/analytics/next'
 import MetaPixel from '@/components/tracking/MetaPixel'
+import SnowfallMount from '@/components/winter/SnowfallMount'
 
 // The site is light-only. 'light only' (the 'only' keyword) is required to opt out of
 // Safari 27.3 Adaptive Dark Mode and Chromium Auto Dark, which otherwise invert
@@ -68,6 +69,7 @@ export default function RootLayout({
             <MusicPlayer />
           </HideOnVotePoster>
         </CartProvider>
+        <SnowfallMount />
         <Analytics />
         <MetaPixel />
       </body>
