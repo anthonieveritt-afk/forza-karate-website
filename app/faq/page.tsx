@@ -106,12 +106,38 @@ const faqs: { group: string; items: Faq[] }[] = [
     ],
   },
   {
+    group: 'Uniform and trial classes',
+    items: [
+      {
+        q: 'What can be worn in class?',
+        text:
+          'Only karate suits and equipment from Forza Karate Club’s online shop may be worn in class. Buy from our online shop or ask your instructor.',
+        a: (
+          <p>
+            Only karate suits and equipment from Forza Karate Club&apos;s own shop may be worn in class. Please don&apos;t buy
+            kit elsewhere. <Link href="/shop" className={link}>Buy from our online shop</Link> or ask your instructor.
+          </p>
+        ),
+      },
+      {
+        q: 'Can I try a class first?',
+        text: 'Yes — come and try it out. A trial class is £10, booked and paid online. The £10 is for the trial only and isn\u2019t taken off membership; if you join, membership starts the week after at the full monthly rate.',
+        a: <p>Yes — come and try it out. A trial class is £10, <Link href="/trial-class" className={link}>booked and paid online</Link>. The £10 is for the trial only and isn&apos;t taken off membership; if you join, membership starts the week after at the full monthly rate.</p>,
+      },
+      {
+        q: 'I have another question',
+        text: 'Get in touch with us through our contact page and we will be happy to help.',
+        a: <p><Link href="/contact" className={link}>Get in touch</Link> and we&apos;ll be happy to help.</p>,
+      },
+    ],
+  },
+  {
     group: 'Members portal',
     items: [
       {
         q: 'How do I use the portal?',
         text:
-          'Log in: go to forzakarate.co.uk/members, enter the email address you enrolled with and your password, then tap Enter members area. Use Forgot password? if you need a new one. Menu: tap the ☰ menu to reach My portal, Register to Grade and Renew your licence. Log out when you finish on a shared device. My portal shows your licence number and expiry date, with a green ACTIVE bar when your licence is current. Use Update my licence details to correct your details and Download licence certificate to save a copy. Belt journey: use View certificate or Download for each grade. To grade, open Register to Grade, fill in the form and tap Pay & register. Renewing: renew at forzakarate.co.uk/members/licence (this is separate from Update my licence details), then tap Pay for Licence to pay securely with Stripe. The fee is shown on the portal. Need help? If you cannot log in, have not received an email, your details are wrong or a certificate is missing, speak to your instructor or email sensei.everitt@forzakarate.co.uk. Stay safe: never share your password. The club will never ask for it by email or phone.',
+          'Log in: go to forzakarate.co.uk/members, enter the email address you enrolled with and your password, then tap Enter members area. Use Forgot password? if you need a new one. Menu: tap the ☰ menu to reach My portal, Register to Grade and Renew your licence. Log out when you finish on a shared device. My portal shows your licence number and expiry date, with a green ACTIVE bar when your licence is current. Use Update my licence details to correct your details and Download licence certificate to save a copy. Belt journey: use View certificate or Download for each grade. To grade, open Register to Grade, fill in the form and tap Pay & register. Renewing: renew at forzakarate.co.uk/members/licence (this is separate from Update my licence details), then tap Pay for Licence to pay securely with Stripe. Need help? If you cannot log in, have not received an email, your details are wrong or a certificate is missing, speak to your instructor or email sensei.everitt@forzakarate.co.uk. Stay safe: never share your password. The club will never ask for it by email or phone.',
         a: (
           <>
             <p className="font-semibold text-[#111111]">1. Log in</p>
@@ -139,7 +165,7 @@ const faqs: { group: string; items: Faq[] }[] = [
             <p className="mt-4 font-semibold text-[#111111]">5. Renew your licence</p>
             <p>
               Renew at <Link href="/members/licence" className={link}>forzakarate.co.uk/members/licence</Link>. This is separate from
-              Update my licence details. Tap <strong>Pay for Licence</strong> to pay securely with Stripe. The fee is shown on the portal.
+              Update my licence details. Tap <strong>Pay for Licence</strong> to pay securely with Stripe.
             </p>
             <p className="mt-4 font-semibold text-[#111111]">6. Need help?</p>
             <p>
@@ -155,32 +181,6 @@ const faqs: { group: string; items: Faq[] }[] = [
             </p>
           </>
         ),
-      },
-    ],
-  },
-  {
-    group: 'Uniform and trial classes',
-    items: [
-      {
-        q: 'What can be worn in class?',
-        text:
-          'Only karate suits and equipment from Forza Karate Club’s online shop may be worn in class. Buy from our online shop or ask your instructor.',
-        a: (
-          <p>
-            Only karate suits and equipment from Forza Karate Club&apos;s own shop may be worn in class. Please don&apos;t buy
-            kit elsewhere. <Link href="/shop" className={link}>Buy from our online shop</Link> or ask your instructor.
-          </p>
-        ),
-      },
-      {
-        q: 'Can I try a class first?',
-        text: 'Yes — come and try it out. A trial class is £10, booked and paid online. The £10 is for the trial only and isn\u2019t taken off membership; if you join, membership starts the week after at the full monthly rate.',
-        a: <p>Yes — come and try it out. A trial class is £10, <Link href="/trial-class" className={link}>booked and paid online</Link>. The £10 is for the trial only and isn&apos;t taken off membership; if you join, membership starts the week after at the full monthly rate.</p>,
-      },
-      {
-        q: 'I have another question',
-        text: 'Get in touch with us through our contact page and we will be happy to help.',
-        a: <p><Link href="/contact" className={link}>Get in touch</Link> and we&apos;ll be happy to help.</p>,
       },
     ],
   },
