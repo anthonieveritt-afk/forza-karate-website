@@ -2,15 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
-import { fullUrl, thumbUrl } from '@/lib/gallery-archive'
+import type { ArchivePhotoView } from '@/lib/office-gallery'
 
-type Props = { slug: string; altBase: string; /** Stored file numbers to show, in order. */ files: number[] }
+type Props = { altBase: string; /** Photos to show, in order (400px thumb + 1600px viewer copy). */ photos: ArchivePhotoView[] }
 
 /** Responsive photo grid (lazy thumbnails) with a lightbox: keyboard, swipe and a close button. */
-export default function ArchiveAlbumGrid({ slug, altBase, files }: Props) {
-  const count = files.length
-  const fileAt = (pos: number) => files[pos - 1]
-  // open = position in `files` (1-based); files[open - 1] = stored file number.
+export default function ArchiveAlbumGrid({ altBase, photos }: Props) {
+  const count = photos.length
+  const photoAt = (pos: number) => photos[pos - 1]
+  // open = position in `photos` (1-based).
   const [open, setOpen] = useState<number | null>(null)
   const touchX = useRef<number | null>(null)
   const closeBtn = useRef<HTMLButtonElement>(null)
@@ -45,8 +45,8 @@ export default function ArchiveAlbumGrid({ slug, altBase, files }: Props) {
   return (
     <>
       <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-3" data-testid="archive-grid">
-        {files.map((n, idx) => (
-          <li key={n}>
+        {photos.map((p, idx) => (
+          <li key={p.full}>
             <button
               type="button"
               onClick={(e) => {
@@ -58,7 +58,7 @@ export default function ArchiveAlbumGrid({ slug, altBase, files }: Props) {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={thumbUrl(slug, n)}
+                src={p.thumb}
                 alt={`${altBase} ${idx + 1}`}
                 loading="lazy"
                 decoding="async"
@@ -127,7 +127,7 @@ export default function ArchiveAlbumGrid({ slug, altBase, files }: Props) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             key={open}
-            src={fullUrl(slug, fileAt(open))}
+            src={photoAt(open).full}
             alt={`${altBase} ${open}`}
             decoding="async"
             className="max-h-[90vh] max-w-[94vw] object-contain select-none"
@@ -136,7 +136,7 @@ export default function ArchiveAlbumGrid({ slug, altBase, files }: Props) {
           {count > 1 && (
             // Warm the next photo so swiping feels instant (single request, lightbox size only).
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={fullUrl(slug, fileAt((open % count) + 1))} alt="" aria-hidden className="hidden" loading="lazy" />
+            <img src={photoAt((open % count) + 1).full} alt="" aria-hidden className="hidden" loading="lazy" />
           )}
           <p className="absolute bottom-4 left-0 right-0 text-center text-sm text-white/70">
             {open} / {count}
