@@ -29,6 +29,27 @@ describe('homepage video hero', () => {
     expect(html).not.toContain('<video')
   })
 
+  it('places all four hero actions together beside the primary trial button', () => {
+    const html = renderToStaticMarkup(createElement(Hero))
+    const group = html.match(/<div class="video-hero-actions" data-testid="hero-actions">([\s\S]*?)<\/div>/)?.[1]
+    expect(group).toBeDefined()
+    const links = [...group!.matchAll(/<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)]
+      .map((m) => ({ href: m[1], text: m[2].replace(/<[^>]*>/g, '') }))
+    expect(links).toEqual([
+      { href: '/trial-class', text: 'Book your £10 trial' },
+      { href: '/join', text: 'Join Now' },
+      { href: '/classes', text: 'View Classes' },
+      { href: '/safeguarding', text: 'Safeguarding Code' },
+    ])
+    expect(group).toContain('video-hero-action-primary')
+    expect(group!.match(/video-hero-action-secondary/g)).toHaveLength(3)
+    for (const href of ['/join', '/classes', '/safeguarding']) {
+      expect(html.split('href="' + href + '"')).toHaveLength(2)
+      expect(existsSync('app' + href + '/page.tsx')).toBe(true)
+    }
+    expect(html).not.toContain('vercel.app')
+  })
+
   it('shows the whole wide video on mobile and portrait screens and keeps the desktop full-screen hero', () => {
     const css = readFileSync('app/globals.css', 'utf8')
     const html = renderToStaticMarkup(createElement(Hero))

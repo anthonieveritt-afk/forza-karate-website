@@ -4,7 +4,6 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Pause, Play, Volume2, VolumeX } from 'lucide-react'
-import { Button } from '@/components/ui/Button'
 import AnimatedWord from '@/components/ui/AnimatedWord'
 import { HERO_VIDEO_BASE } from '@/lib/hero-video'
 
@@ -190,31 +189,25 @@ export default function Hero() {
               Traditional Wado Ryu karate for all ages. Two dojos across Essex — Rayleigh and Upminster.
               <span className="hidden md:inline"> Term-time classes, real progression, and a community that lasts.</span>
             </p>
-            <Link
-              href="/trial-class"
-              data-testid="hero-trial"
-              className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#C41230] px-7 py-3 text-base font-semibold text-white shadow-lg hover:bg-[#a30f28] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            >
-              Book your £10 trial
-            </Link>
+            <div className="video-hero-actions" data-testid="hero-actions">
+              <Link
+                href="/trial-class"
+                data-testid="hero-trial"
+                className="video-hero-action video-hero-action-primary"
+              >
+                Book your £10 trial
+              </Link>
+              <Link href="/join" className="video-hero-action video-hero-action-secondary">Join Now</Link>
+              <Link href="/classes" className="video-hero-action video-hero-action-secondary">View Classes</Link>
+              <Link href="/safeguarding" className="video-hero-action video-hero-action-secondary">
+                <Image src="/safeguarding-code-logo.webp" alt="" width={28} height={28} className="w-6 h-6 object-contain flex-shrink-0" />
+                <span>Safeguarding Code</span>
+              </Link>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="mx-auto w-full max-w-[1280px] px-5 md:px-6 py-5">
-        <div className="grid grid-cols-2 gap-3 md:flex md:flex-wrap">
-          <Button asChild size="lg" className="w-full md:w-auto justify-center bg-white text-[#C41230] hover:bg-gray-50 border-2 border-[#C41230]">
-            <Link href="/join">Join Now</Link>
-          </Button>
-          <Button asChild size="lg" variant="outline" className="w-full md:w-auto justify-center">
-            <Link href="/classes">View Classes</Link>
-          </Button>
-          <Link href="/safeguarding" className="col-span-2 inline-flex items-center justify-center gap-2 px-4 h-12 rounded-full border border-black/12 bg-white hover:border-black/25 transition-colors text-sm font-medium">
-            <Image src="/safeguarding-code-logo.webp" alt="Safeguarding Code" width={28} height={28} className="w-7 h-7 object-contain flex-shrink-0" />
-            <span className="text-[#111111] leading-tight">Safeguarding Code</span>
-          </Link>
-        </div>
-      </div>
     </section>
   )
 }
