@@ -5,18 +5,24 @@ const federations = [
   { id: 'fka', name: 'Frontier Karate Association', href: 'https://www.frontierkarateassociation.co.uk', width: 160, height: 160 },
 ]
 
-export default function FederationLogos() {
+export default function FederationLogos({ inDrawer = false }: { inDrawer?: boolean }) {
   return (
-    <nav aria-label="Karate federations" data-testid="federation-logos" className="border-b border-black/8 bg-white">
-      <ul className="mx-auto grid max-w-7xl grid-cols-4 items-center gap-1 px-2 py-1 sm:gap-3 sm:px-6 md:max-w-4xl md:py-1.5">
+    <nav
+      aria-label="Karate federations"
+      data-testid={inDrawer ? 'federation-logos-drawer' : 'federation-logos'}
+      className={inDrawer
+        ? 'md:hidden border-b border-black/8 pb-3'
+        : 'hidden md:flex shrink-0 items-center ml-4 lg:ml-5 pl-4 lg:pl-5 border-l border-black/20'}
+    >
+      <ul className={inDrawer ? 'flex items-center justify-between gap-3' : 'flex items-center gap-2 lg:gap-3'}>
         {federations.map((f) => (
-          <li key={f.id} className="min-w-0">
+          <li key={f.id} className="flex items-center shrink-0">
             <a
               href={f.href}
               target="_blank"
               rel="noopener noreferrer"
               title={`${f.name} (opens in a new tab)`}
-              className="group flex h-8 items-center justify-center rounded-md border border-transparent bg-white px-1 transition-all hover:border-[#dc2626] hover:bg-[#fff7f7] hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#dc2626] md:h-11"
+              className="flex items-center justify-center rounded-sm transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dc2626]"
             >
               {/* Optimised local copies of the official federation logos. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -25,7 +31,7 @@ export default function FederationLogos() {
                 alt={`${f.name} logo`}
                 width={f.width}
                 height={f.height}
-                className="h-[26px] w-auto max-w-full object-contain mix-blend-multiply transition-transform group-hover:scale-105 md:h-9"
+                className={inDrawer ? 'h-9 w-auto object-contain' : 'h-10 lg:h-14 xl:h-[50px] w-auto object-contain'}
               />
             </a>
           </li>

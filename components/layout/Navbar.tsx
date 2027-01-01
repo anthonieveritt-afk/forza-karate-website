@@ -139,21 +139,23 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 bg-white border-b border-black/8">
-      <FederationLogos />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div ref={navRef} className="flex items-center justify-between py-1 gap-3">
-          <Link href="/" className="flex items-center shrink-0">
-            <Image
-              src="/forza-logo.webp"
-              alt="Forza Karate Club"
-              width={200}
-              height={80}
-              className="h-[45px] md:h-[80px] w-auto object-contain"
-              priority
-            />
-          </Link>
+          <div className="flex items-center shrink-0">
+            <Link href="/" className="flex items-center shrink-0">
+              <Image
+                src="/forza-logo.webp"
+                alt="Forza Karate Club"
+                width={200}
+                height={80}
+                className="h-[45px] md:h-[80px] w-auto object-contain"
+                priority
+              />
+            </Link>
+            <FederationLogos />
+          </div>
 
-          <nav className="hidden xl:flex items-center gap-6 flex-nowrap" aria-label="Main">
+          <nav className="hidden xl:flex items-center gap-4 2xl:gap-6 flex-nowrap" aria-label="Main">
             <Dropdown id="find-a-class" label="Find a Class" links={headerFindAClassLinks} widthClass="w-56" />
             <Dropdown id="about" label="About Forza" links={headerAboutLinks} />
             <Dropdown id="events" label="Events" links={headerEventsLinks} widthClass="w-64" />
@@ -180,6 +182,7 @@ export default function Navbar() {
       {drawerOpen && (
         <div id="mobile-menu" className="xl:hidden border-t border-black/8 bg-white">
           <div className="px-4 py-4 flex flex-col gap-3">
+            <FederationLogos inDrawer />
             <MobileGroup heading="Find a Class" links={headerFindAClassLinks} onNavigate={closeMobile} />
             <MobileGroup heading="About Forza" links={headerAboutLinks} onNavigate={closeMobile} />
             <MobileGroup heading="Events" links={headerEventsLinks} onNavigate={closeMobile} />

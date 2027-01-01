@@ -23,6 +23,9 @@ describe('federation logos in the header', () => {
     }
     expect(strip.match(/target="_blank"/g)).toHaveLength(4)
     expect(strip.match(/rel="noopener noreferrer"/g)).toHaveLength(4)
+    expect(html.indexOf('data-testid="federation-logos"')).toBeGreaterThan(html.indexOf('alt="Forza Karate Club"'))
+    expect(html.indexOf('data-testid="federation-logos"')).toBeLessThan(html.indexOf('aria-label="Main"'))
+    expect(html.indexOf('data-testid="federation-logos"')).toBeGreaterThan(html.indexOf('max-w-7xl mx-auto px-4'))
     expect(html).toContain('alt="Forza Karate Club"')
     expect(html).toMatch(/Book a £10 Trial/i)
     expect(html).toContain('aria-label="Open menu"')
