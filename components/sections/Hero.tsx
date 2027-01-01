@@ -104,52 +104,55 @@ export default function Hero() {
   return (
     <section className="bg-white overflow-hidden">
       <div ref={heroRef} className="video-hero relative isolate w-full bg-[#111111] overflow-hidden" data-testid="video-hero">
-        <Image
-          src={poster}
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-center"
-          data-testid="hero-poster"
-        />
-        {showVideo && (
-          <video
-            key={mode}
-            ref={videoRef}
-            className="video-hero-media absolute inset-0 h-full w-full object-cover object-center"
-            style={{ opacity: started ? 1 : 0 }}
-            poster={poster}
-            autoPlay
-            muted={!sound}
-            loop
-            playsInline
-            preload="metadata"
-            disablePictureInPicture
-            aria-label="Forza Karate Club highlight reel"
-            onPlaying={() => {
-              setStarted(true)
-              setPlaying(true)
-            }}
-            onPause={() => setPlaying(false)}
-            onError={() => {
-              setFailed(true)
-              setPlaying(false)
-            }}
-          >
-            <source
-              src={HERO_VIDEO_BASE + (mode === 'mobile' ? '/reel-720p.mp4' : '/reel-1080p.mp4')}
-              media={mode === 'mobile' ? MOBILE_QUERY : '(min-width: 768px)'}
-              type="video/mp4"
+        <div className="video-hero-frame" data-testid="hero-media-frame">
+          <Image
+            src={poster}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center"
+            data-testid="hero-poster"
+          />
+          {showVideo && (
+            <video
+              key={mode}
+              ref={videoRef}
+              className="video-hero-media absolute inset-0 h-full w-full object-cover object-center"
+              style={{ opacity: started ? 1 : 0 }}
+              poster={poster}
+              autoPlay
+              muted={!sound}
+              loop
+              playsInline
+              preload="metadata"
+              disablePictureInPicture
+              aria-label="Forza Karate Club highlight reel"
+              onPlaying={() => {
+                setStarted(true)
+                setPlaying(true)
+              }}
+              onPause={() => setPlaying(false)}
               onError={() => {
                 setFailed(true)
                 setPlaying(false)
               }}
-            />
-          </video>
-        )}
+            >
+              <source
+                src={HERO_VIDEO_BASE + (mode === 'mobile' ? '/reel-720p.mp4' : '/reel-1080p.mp4')}
+                media={mode === 'mobile' ? MOBILE_QUERY : '(min-width: 768px)'}
+                type="video/mp4"
+                onError={() => {
+                  setFailed(true)
+                  setPlaying(false)
+                }}
+              />
+            </video>
+          )}
 
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/55 to-black/15" />
+        </div>
+
+        <div aria-hidden="true" className="video-hero-overlay pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/55 to-black/15" />
 
         {showVideo && (
           <div className="video-hero-controls absolute right-4 md:right-8 z-20 flex items-center gap-2">
@@ -176,7 +179,7 @@ export default function Hero() {
 
         <div className="video-hero-content relative z-10 mx-auto flex h-full w-full max-w-[1280px] flex-col justify-end px-5 md:px-8">
           <div className="max-w-2xl lg:max-w-4xl text-white">
-            <div className="flex items-center gap-2 mb-4">
+            <div className="video-hero-eyebrow flex items-center gap-2 mb-4">
               <div className="w-8 h-0.5 bg-[#ef4444]" />
               <span className="text-sm font-medium uppercase tracking-wider">Forza Karate Club</span>
             </div>

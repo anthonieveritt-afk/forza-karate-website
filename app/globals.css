@@ -104,3 +104,73 @@ body {
     padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 88px);
   }
 }
+
+/* Desktop keeps the original full-screen layout; the wrapper only lays out the smaller screens. */
+.video-hero-frame {
+  display: contents;
+}
+
+@media (max-width: 768px), (orientation: portrait) {
+  .video-hero.video-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    padding-top: var(--video-hero-header);
+    background-color: #111111;
+  }
+  .video-hero .video-hero-frame {
+    display: block;
+    position: relative;
+    grid-row: 1;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background-color: #111111;
+  }
+  .video-hero .video-hero-frame img,
+  .video-hero .video-hero-frame .video-hero-media {
+    object-fit: contain;
+    object-position: center;
+  }
+  .video-hero .video-hero-overlay {
+    display: none;
+  }
+  .video-hero .video-hero-content {
+    grid-row: 2;
+    height: auto;
+    max-width: none;
+    justify-content: flex-start;
+    background-color: #111111;
+    padding: 16px 20px 8px;
+  }
+  .video-hero .video-hero-content > div {
+    display: flow-root;
+    max-width: none;
+  }
+  .video-hero .video-hero-eyebrow {
+    margin-bottom: 6px;
+  }
+  .video-hero .video-hero-content h1 {
+    font-size: 30px;
+    margin-bottom: 10px;
+  }
+  .video-hero .video-hero-content p {
+    margin-bottom: 14px;
+  }
+  .video-hero .video-hero-controls {
+    position: relative;
+    grid-row: 3;
+    top: auto;
+    right: auto;
+    justify-content: flex-end;
+    padding: 0 20px 16px;
+    background-color: #111111;
+  }
+}
+
+@media (min-width: 640px) and (orientation: portrait) {
+  .video-hero .video-hero-content h1 {
+    font-size: 40px;
+  }
+}

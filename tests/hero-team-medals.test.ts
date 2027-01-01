@@ -29,6 +29,22 @@ describe('homepage video hero', () => {
     expect(html).not.toContain('<video')
   })
 
+  it('shows the whole wide video on mobile and portrait screens and keeps the desktop full-screen hero', () => {
+    const css = readFileSync('app/globals.css', 'utf8')
+    const html = renderToStaticMarkup(createElement(Hero))
+    expect(html).toMatch(/data-testid="hero-media-frame"[\s\S]*data-testid="hero-poster"/)
+    const start = css.indexOf('@media (max-width: 768px), (orientation: portrait)')
+    expect(start).toBeGreaterThan(-1)
+    const responsive = css.slice(start)
+    expect(responsive).toMatch(/\.video-hero \.video-hero-frame\s*\{[^}]*aspect-ratio: 16 \/ 9/)
+    expect(responsive).toContain('object-fit: contain')
+    expect(responsive).toMatch(/\.video-hero \.video-hero-content\s*\{[^}]*background-color: #111111/)
+    const desktop = css.slice(css.indexOf('/* Homepage video hero fills'), start)
+    expect(desktop).toContain('height: 100vh')
+    expect(desktop).toMatch(/\.video-hero-media\s*\{\s*object-fit: cover/)
+    expect(hero).toContain('video-hero-media absolute inset-0 h-full w-full object-cover object-center')
+  })
+
   it('keeps the hosted media lightweight', () => {
     for (const [name, limit] of [
       ['reel-1080p.mp4', 20_000_000],
