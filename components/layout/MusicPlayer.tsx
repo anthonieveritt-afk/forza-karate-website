@@ -90,6 +90,7 @@ export default function MusicPlayer() {
       <audio ref={audioRef} preload="none" />
 
       <div
+        data-music-player
         className={`
           fixed bottom-[4.5rem] right-3 sm:bottom-[5.75rem] sm:right-6 z-50
           bg-[#111111] text-white text-xs font-medium
@@ -102,6 +103,7 @@ export default function MusicPlayer() {
       </div>
 
       <div
+        data-music-player
         className={`
           fixed bottom-3 right-3 sm:bottom-6 sm:right-6 z-50
           flex flex-nowrap items-center gap-1.5 sm:gap-2 isolate p-1 rounded-full bg-[#111111] border border-white/10 shadow-lg shadow-black/40

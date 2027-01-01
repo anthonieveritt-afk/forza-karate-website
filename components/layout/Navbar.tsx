@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { useEffect, useId, useRef, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { Menu, X, ChevronDown } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import {
@@ -19,16 +20,21 @@ import {
 const linkClass = 'text-sm font-medium text-gray-600 hover:text-[#111111] transition-colors whitespace-nowrap'
 const dropdownLinkClass =
   'block px-4 py-2.5 text-sm text-gray-600 hover:bg-[#fafaf9] hover:text-[#dc2626] transition-colors'
-const mobileLinkClass = 'block text-sm font-medium text-gray-600 hover:text-[#dc2626] py-1.5 transition-colors'
-const mobileHeadingClass = 'text-xs font-semibold text-gray-400 uppercase tracking-wider py-2'
+const mobileLinkClass = 'flex min-h-[44px] items-center px-3 py-2.5 text-base font-medium text-gray-600 hover:text-[#dc2626] transition-colors'
 
 type MenuId = 'find-a-class' | 'about' | 'events' | 'members' | 'contact'
 
 export default function Navbar() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [openMenu, setOpenMenu] = useState<MenuId | null>(null)
+  const [mobileSection, setMobileSection] = useState<MenuId | null>(null)
   const navRef = useRef<HTMLDivElement>(null)
+  const headerBarRef = useRef<HTMLDivElement>(null)
+  const mobilePanelRef = useRef<HTMLElement>(null)
+  const navigatingRef = useRef(false)
   const reactId = useId()
+  const pathname = usePathname()
+  const previousPath = useRef(pathname)
 
   function closeMenus() {
     setOpenMenu(null)
@@ -37,6 +43,12 @@ export default function Navbar() {
   function closeMobile() {
     setDrawerOpen(false)
     setOpenMenu(null)
+    setMobileSection(null)
+  }
+
+  function navigateMobile() {
+    navigatingRef.current = true
+    closeMobile()
   }
 
   function toggleMenu(id: MenuId) {
@@ -49,7 +61,10 @@ export default function Navbar() {
     function onKey(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         closeMenus()
-        if (drawerOpen) setDrawerOpen(false)
+        if (drawerOpen) {
+          setDrawerOpen(false)
+          setMobileSection(null)
+        }
       }
     }
 
@@ -66,6 +81,93 @@ export default function Navbar() {
       document.removeEventListener('mousedown', onPointerDown)
     }
   }, [openMenu, drawerOpen])
+
+  useEffect(() => {
+    if (previousPath.current !== pathname) {
+      previousPath.current = pathname
+      navigatingRef.current = true
+      setDrawerOpen(false)
+      setMobileSection(null)
+    }
+  }, [pathname])
+
+  useEffect(() => {
+    if (!drawerOpen) return
+
+    const html = document.documentElement
+    const body = document.body
+    const scrollX = window.scrollX
+    const scrollY = window.scrollY
+    navigatingRef.current = false
+
+    const saved = {
+      htmlOverflow: html.style.overflow,
+      overflow: body.style.overflow,
+      position: body.style.position,
+      top: body.style.top,
+      left: body.style.left,
+      right: body.style.right,
+      width: body.style.width,
+    }
+    const previousOpen = html.getAttribute('data-mobile-menu-open')
+    html.setAttribute('data-mobile-menu-open', 'true')
+    html.style.overflow = 'hidden'
+    body.style.overflow = 'hidden'
+    body.style.position = 'fixed'
+    body.style.top = '-' + scrollY + 'px'
+    body.style.left = '-' + scrollX + 'px'
+    body.style.right = '0'
+    body.style.width = '100%'
+
+    const bar = headerBarRef.current
+    const panel = mobilePanelRef.current
+    function sizePanel() {
+      if (!bar || !panel) return
+      panel.style.setProperty('--mobile-header-height', bar.getBoundingClientRect().height + 'px')
+    }
+    sizePanel()
+    const observer = new ResizeObserver(sizePanel)
+    if (bar) observer.observe(bar)
+    window.addEventListener('resize', sizePanel)
+    window.visualViewport?.addEventListener('resize', sizePanel)
+
+    const desktop = window.matchMedia('(min-width: 1280px)')
+    function onDesktop(event: MediaQueryListEvent) {
+      if (event.matches) {
+        setDrawerOpen(false)
+        setMobileSection(null)
+      }
+    }
+    desktop.addEventListener('change', onDesktop)
+
+    function onTouchMove(event: TouchEvent) {
+      if (event.touches.length > 1) return
+      if (panel && panel.contains(event.target as Node)) return
+      if (event.cancelable) event.preventDefault()
+    }
+    document.addEventListener('touchmove', onTouchMove, { passive: false })
+
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', sizePanel)
+      window.visualViewport?.removeEventListener('resize', sizePanel)
+      desktop.removeEventListener('change', onDesktop)
+      document.removeEventListener('touchmove', onTouchMove)
+      if (previousOpen === null) html.removeAttribute('data-mobile-menu-open')
+      else html.setAttribute('data-mobile-menu-open', previousOpen)
+      html.style.overflow = saved.htmlOverflow
+      body.style.overflow = saved.overflow
+      body.style.position = saved.position
+      body.style.top = saved.top
+      body.style.left = saved.left
+      body.style.right = saved.right
+      body.style.width = saved.width
+      if (!navigatingRef.current) {
+        window.scrollTo({ left: scrollX, top: scrollY, behavior: 'instant' })
+      }
+      navigatingRef.current = false
+    }
+  }, [drawerOpen])
 
   function menuPanelId(id: MenuId) {
     return `${reactId}-${id}-menu`
@@ -129,17 +231,17 @@ export default function Navbar() {
 
   const trialButton = (
     <Button asChild size="sm">
-      <Link href={TRIAL_BOOKING_HREF} onClick={closeMobile}>
+      <Link href={TRIAL_BOOKING_HREF} onClick={drawerOpen ? navigateMobile : closeMobile}>
         {TRIAL_BOOKING_LABEL}
       </Link>
     </Button>
   )
 
   return (
-    <header className="sticky top-0 z-50 bg-white border-b border-black/8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <header className="site-header sticky top-0 z-50 bg-white border-b border-black/8">
+      <div ref={headerBarRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div ref={navRef} className="flex items-center justify-between py-1 gap-3">
-          <Link href="/" className="flex items-center shrink-0">
+          <Link href="/" className="flex items-center shrink-0" onClick={drawerOpen ? navigateMobile : undefined}>
             <Image
               src="/forza-logo.webp"
               alt="Forza Karate Club"
@@ -163,7 +265,10 @@ export default function Navbar() {
             <button
               type="button"
               className="xl:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
-              onClick={() => setDrawerOpen(!drawerOpen)}
+              onClick={() => {
+                setMobileSection(null)
+                setDrawerOpen(!drawerOpen)
+              }}
               aria-label={drawerOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={drawerOpen}
               aria-controls="mobile-menu"
@@ -175,37 +280,59 @@ export default function Navbar() {
       </div>
 
       {drawerOpen && (
-        <div id="mobile-menu" className="xl:hidden border-t border-black/8 bg-white">
-          <div className="px-4 py-4 flex flex-col gap-3">
-            <MobileGroup heading="Find a Class" links={headerFindAClassLinks} onNavigate={closeMobile} />
-            <MobileGroup heading="About Forza" links={headerAboutLinks} onNavigate={closeMobile} />
-            <MobileGroup heading="Events" links={headerEventsLinks} onNavigate={closeMobile} />
-            <MobileGroup heading="Members" links={headerMembersLinks} onNavigate={closeMobile} />
-            <MobileGroup heading="Contact" links={headerContactLinks} onNavigate={closeMobile} />
+        <nav id="mobile-menu" ref={mobilePanelRef} aria-label="Mobile" className="xl:hidden border-t border-black/8 bg-white mobile-menu-panel">
+          <div className="px-4 pt-2">
+            <MobileGroup id="find-a-class" heading="Find a Class" links={headerFindAClassLinks} isOpen={mobileSection === 'find-a-class'} onToggle={() => setMobileSection((current) => current === 'find-a-class' ? null : 'find-a-class')} onNavigate={navigateMobile} />
+            <MobileGroup id="about" heading="About Forza" links={headerAboutLinks} isOpen={mobileSection === 'about'} onToggle={() => setMobileSection((current) => current === 'about' ? null : 'about')} onNavigate={navigateMobile} />
+            <MobileGroup id="events" heading="Events" links={headerEventsLinks} isOpen={mobileSection === 'events'} onToggle={() => setMobileSection((current) => current === 'events' ? null : 'events')} onNavigate={navigateMobile} />
+            <MobileGroup id="members" heading="Members" links={headerMembersLinks} isOpen={mobileSection === 'members'} onToggle={() => setMobileSection((current) => current === 'members' ? null : 'members')} onNavigate={navigateMobile} />
+            <MobileGroup id="contact" heading="Contact" links={headerContactLinks} isOpen={mobileSection === 'contact'} onToggle={() => setMobileSection((current) => current === 'contact' ? null : 'contact')} onNavigate={navigateMobile} />
           </div>
-        </div>
+        </nav>
       )}
     </header>
   )
 }
 
 function MobileGroup({
+  id,
   heading,
   links,
+  isOpen,
+  onToggle,
   onNavigate,
 }: {
+  id: MenuId
   heading: string
   links: SiteNavLink[]
-  onNavigate?: () => void
+  isOpen: boolean
+  onToggle: () => void
+  onNavigate: () => void
 }) {
+  const panelId = 'mobile-menu-' + id
   return (
-    <div>
-      <p className={mobileHeadingClass}>{heading}</p>
-      {links.map((link) => (
-        <Link key={`${heading}-${link.href}`} href={link.href} className={mobileLinkClass} onClick={onNavigate}>
-          {link.label}
-        </Link>
-      ))}
+    <div className="border-b border-black/8 last:border-b-0">
+      <button
+        type="button"
+        className="flex w-full min-h-[56px] items-center justify-between gap-3 px-1 py-3 text-left text-base font-semibold text-[#111111] touch-manipulation focus-visible:outline-2 focus-visible:outline-[#dc2626]"
+        aria-expanded={isOpen}
+        aria-controls={panelId}
+        onClick={onToggle}
+      >
+        <span>{heading}</span>
+        <ChevronDown className={isOpen ? 'h-5 w-5 shrink-0 text-[#dc2626] transition-transform rotate-180' : 'h-5 w-5 shrink-0 text-[#dc2626] transition-transform'} aria-hidden />
+      </button>
+      <div id={panelId} hidden={!isOpen} className={isOpen ? 'pb-3 pt-1' : ''}>
+        {isOpen && (
+          <div className="rounded-xl bg-[#fafaf9] py-1">
+            {links.map((link) => (
+              <Link key={heading + '-' + link.href} href={link.href} className={mobileLinkClass} onClick={onNavigate}>
+                {link.label}
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   )
 }
