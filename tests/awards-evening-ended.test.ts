@@ -5,10 +5,8 @@ import { HIDDEN_SLUGS, getPost } from '@/lib/news'
 import { membersEventLinks } from '@/lib/members/links'
 
 describe('Awards Evening & Christmas Party 2026 is off the public site', () => {
-  it('keeps the calendar entry but hides it', () => {
-    const ev = EVENTS.find((e) => e.id === 'awards-xmas-2026')
-    expect(ev).toBeTruthy()
-    expect(ev!.hidden).toBe(true)
+  it('no longer lists the event on the calendar', () => {
+    expect(EVENTS.some((e) => e.id === 'awards-xmas-2026')).toBe(false)
   })
 
   it('does not list the event in the members menu', () => {

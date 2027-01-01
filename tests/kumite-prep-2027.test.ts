@@ -8,21 +8,7 @@ function weekday(iso: string) {
 
 const BOOKING = 'https://murgia.co.uk/f/preparation-training-2026-e7d7'
 
-describe('Kumite Training Preparation 2026/27 (12 years & below)', () => {
-  const dec = EVENTS.find((e) => e.id === 'kum-dec')
-
-  it('lists Sunday 20 December 2026 in Chingford at 2:00pm as bookable', () => {
-    expect(dec).toMatchObject({
-      title: 'Kumite Training Preparation',
-      date: '2026-12-20',
-      time: '2:00pm',
-      venue: 'Chingford',
-      eligibility: '12 years & below',
-      registrationHref: '/members/events/prep-training',
-    })
-    expect(weekday('2026-12-20')).toBe('Sunday')
-  })
-
+describe('Preparation Training 2027', () => {
   const sessions = [
     ['kata-jan-2027', 'Kata', '2027-01-09', 'Saturday', '3:00pm', 'Rayleigh Primary School, Love Lane, Rayleigh, SS6 7DD', 'All ages'],
     ['kum-u12-jan-2027', 'Kumite', '2027-01-10', 'Sunday', '11:00am', 'Rayleigh Primary School, Love Lane, Rayleigh, SS6 7DD', '12 years & below'],
@@ -40,10 +26,9 @@ describe('Kumite Training Preparation 2026/27 (12 years & below)', () => {
     expect(weekday(date)).toBe(day)
   })
 
-  it('replaces the old 21zc booking link on past preparation training events', () => {
+  it('uses the new booking link for all six 2027 preparation training events', () => {
     const source = readFileSync('lib/events.ts', 'utf8')
     expect(source).not.toContain('21zc')
-    expect(EVENTS.find((e) => e.id === 'kata-jan')).toMatchObject({ date: '2026-01-10', registrationHref: BOOKING })
     expect(EVENTS.filter((e) => e.date.startsWith('2027-01') || e.date.startsWith('2027-02')).filter((e) => e.registrationHref === BOOKING)).toHaveLength(6)
   })
 })

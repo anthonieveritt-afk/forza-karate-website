@@ -1,9 +1,8 @@
 'use client'
 
 import { useState, useMemo } from 'react'
-import Link from 'next/link'
 import { Calendar, MapPin, Clock, ExternalLink, ChevronDown, ChevronUp } from 'lucide-react'
-import { EVENTS, CATEGORY_COLOURS, formatEventDate, groupByMonth, type EventCategory } from '@/lib/events'
+import { EVENTS, CATEGORY_COLOURS, groupByMonth, type EventCategory } from '@/lib/events'
 
 const CATEGORIES: EventCategory[] = ['Competition', 'Coaching', 'Super Champs', 'Grading', 'Para Karate', 'Club Social']
 
@@ -18,9 +17,14 @@ const CATEGORY_ICONS: Record<EventCategory, string> = {
 
 export default function CalendarPage() {
   const [activeCategory, setActiveCategory] = useState<EventCategory | 'All'>('All')
-  const [expandedMonths, setExpandedMonths] = useState<Set<string>>(new Set())
+  const [collapsedMonths, setCollapsedMonths] = useState<Set<string>>(new Set())
 
-  const now = new Date()
+  // Compare calendar days in the UK so an event stays active throughout its final day.
+  const today = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(new Date())
+  const visibleEvents = EVENTS.filter(e => !e.hidden)
+  const availableCategories = CATEGORIES.filter(cat => visibleEvents.some(e => e.category === cat))
 
   const filtered = useMemo(() => {
     const events = EVENTS
@@ -33,22 +37,16 @@ export default function CalendarPage() {
   const grouped = useMemo(() => groupByMonth(filtered), [filtered])
 
   function toggleMonth(month: string) {
-    setExpandedMonths(prev => {
+    setCollapsedMonths(prev => {
       const next = new Set(prev)
       next.has(month) ? next.delete(month) : next.add(month)
       return next
     })
   }
 
-  // Auto-expand current + next month on first render
-  const currentMonthKey = now.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
-  const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1)
-  const nextMonthKey = nextMonth.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
-
+  // All months start expanded so upcoming events are visible immediately.
   function isExpanded(month: string) {
-    if (expandedMonths.has(month)) return true
-    if (expandedMonths.size === 0 && (month === currentMonthKey || month === nextMonthKey)) return true
-    return false
+    return !collapsedMonths.has(month)
   }
 
   return (
@@ -72,18 +70,20 @@ export default function CalendarPage() {
         <div className="max-w-7xl mx-auto flex gap-2 flex-wrap">
           <button
             onClick={() => setActiveCategory('All')}
+            aria-pressed={activeCategory === 'All'}
             className={`px-4 py-1.5 rounded-full text-sm font-medium border transition-colors ${
               activeCategory === 'All' ? 'bg-[#111111] text-white border-[#111111]' : 'bg-white text-gray-600 border-black/12 hover:border-black/25'
             }`}
           >
             All events
           </button>
-          {CATEGORIES.map(cat => {
+          {availableCategories.map(cat => {
             const c = CATEGORY_COLOURS[cat]
             return (
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
+                aria-pressed={activeCategory === cat}
                 className={`px-4 py-1.5 rounded-full text-sm font-medium border transition-colors ${
                   activeCategory === cat
                     ? `${c.bg} ${c.text} ${c.border}`
@@ -100,16 +100,18 @@ export default function CalendarPage() {
       {/* Events */}
       <section className="py-10 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto space-y-3">
-          {Object.entries(grouped).map(([month, events]) => {
+          {filtered.length === 0 && (
+            <p className="rounded-2xl border border-black/8 px-5 py-8 text-center text-sm text-gray-500">No events to show.</p>
+          )}
+          {Object.entries(grouped).filter(([, events]) => events.length > 0).map(([month, events]) => {
             const open = isExpanded(month)
-            const pastEvents = events.filter(e => new Date(e.date) < now)
-            const upcoming = events.filter(e => new Date(e.date) >= now)
 
             return (
               <div key={month} className="rounded-2xl border border-black/8 overflow-hidden">
                 {/* Month header */}
                 <button
                   onClick={() => toggleMonth(month)}
+                  aria-expanded={open}
                   className="w-full flex items-center justify-between px-5 py-4 bg-[#fafaf9] hover:bg-[#f3f3f0] transition-colors"
                 >
                   <div className="flex items-center gap-3">
@@ -125,7 +127,7 @@ export default function CalendarPage() {
                   <div className="divide-y divide-black/5">
                     {events.map(event => {
                       const c = CATEGORY_COLOURS[event.category]
-                      const isPast = new Date(event.date) < now
+                      const isPast = (event.dateEnd || event.date) < today
                       return (
                         <div
                           key={event.id}
