@@ -30,15 +30,12 @@ describe('image optimization', () => {
     expect(config).toContain('unoptimized: true')
   })
 
-  it('uses next/image on the hero, mounts only nearby slides, and priorities the first photo only', () => {
+  it('uses a poster on the hero and preserves nearby slide selection', () => {
     const hero = readFileSync('components/sections/Hero.tsx', 'utf8')
     expect(hero).toContain("import Image from 'next/image'")
-    expect(hero).toContain('nearbySlideIndices')
-    expect(hero).toContain('priority={i === 0}')
-    expect(hero).toContain("sizes={HERO_SIZES}")
-    expect(hero).toContain('(max-width: 1280px) 100vw, 1280px')
+    expect(hero).toContain('src={poster}')
+    expect(hero).toContain('priority')
     expect(hero).not.toContain('unoptimized')
-    expect(hero).not.toMatch(/<img[\s\S]*slide\.src/)
     expect([...nearbySlideIndices(0, 12)].sort((a, b) => a - b)).toEqual([0, 1, 11])
     expect([...nearbySlideIndices(4, 12)].sort((a, b) => a - b)).toEqual([3, 4, 5])
   })

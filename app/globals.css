@@ -67,3 +67,40 @@ body {
 .news-body table { width: 100%; border-collapse: collapse; font-size: 0.875rem; display: block; overflow-x: auto; }
 .news-body td, .news-body th { border: 1px solid rgba(0,0,0,.08); padding: .4rem .6rem; }
 .news-body blockquote { border-left: 3px solid #dc2626; padding-left: 1rem; font-style: italic; }
+
+/* Homepage video hero fills the first screen, including the area behind the header. */
+.video-hero {
+  --video-hero-header: 54px;
+  height: 100vh;
+  margin-top: calc(-1 * var(--video-hero-header));
+}
+@media (min-width: 768px) {
+  .video-hero {
+    --video-hero-header: 89px;
+  }
+}
+@supports (height: 100svh) {
+  .video-hero {
+    height: 100svh;
+  }
+}
+@supports (height: 100dvh) {
+  .video-hero {
+    height: 100dvh;
+  }
+}
+.video-hero-media {
+  object-fit: cover;
+}
+.video-hero-controls {
+  top: calc(var(--video-hero-header) + 16px);
+}
+.video-hero-content {
+  padding-top: calc(var(--video-hero-header) + 76px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 80px);
+}
+@media (min-width: 768px) {
+  .video-hero-content {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 88px);
+  }
+}

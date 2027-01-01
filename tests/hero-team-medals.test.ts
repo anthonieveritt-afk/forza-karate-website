@@ -1,23 +1,43 @@
 import { existsSync, readFileSync, statSync } from 'fs'
 import { describe, expect, it } from 'vitest'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import Hero from '@/components/sections/Hero'
+import { HERO_VIDEO_BASE } from '@/lib/hero-video'
 
-describe('homepage hero lead slide', () => {
+describe('homepage video hero', () => {
   const hero = readFileSync('components/sections/Hero.tsx', 'utf8')
 
-  it('leads with the team medals photo, with alt text that names nobody', () => {
-    const firstPhoto = hero.slice(hero.indexOf('const photos = ['))
-    expect(firstPhoto.indexOf('/images/hero/team-medals.webp')).toBeGreaterThan(-1)
-    expect(firstPhoto.indexOf('/images/hero/team-medals.webp')).toBeLessThan(firstPhoto.indexOf("'/hero.webp'"))
-    expect(hero).toContain('Forza Karate students celebrating with medals and trophies')
+  it('uses the highlight reel with a poster, autoplay, muted looping and inline playback', () => {
+    for (const attr of ['autoPlay', 'muted={!sound}', 'loop', 'playsInline', 'poster={poster}', 'preload="metadata"']) {
+      expect(hero).toContain(attr)
+    }
+    expect(hero).not.toContain('const photos = [')
+    expect(hero).not.toContain('Choose photo')
+    expect(hero).toContain('(prefers-reduced-motion: reduce)')
+    expect(hero).toContain('/reel-720p.mp4')
+    expect(hero).toContain('/reel-1080p.mp4')
   })
 
-  it('keeps the existing slides and the trial ad', () => {
-    for (const src of ['/hero.webp', '/hero2.webp', '/hero4.jpg', '/hero38.jpg']) expect(hero).toContain(src)
-    expect(hero).toContain('adTrial')
+  it('keeps the £10 trial link and the other hero actions', () => {
+    const html = renderToStaticMarkup(createElement(Hero))
+    expect(html).toMatch(/<a[^>]*href="\/trial-class"[^>]*>Book your £10 trial<\/a>/)
+    for (const href of ['/join', '/classes', '/safeguarding']) expect(html).toContain('href="' + href + '"')
+    expect(html).not.toMatch(/free trial|Club Honbu/i)
+    // The server output is a still poster; video loads only after checking motion preferences.
+    expect(html).toContain('hero-poster')
+    expect(html).not.toContain('<video')
   })
 
-  it('ships a small webp (images are served unoptimized)', () => {
-    expect(existsSync('public/images/hero/team-medals.webp')).toBe(true)
-    expect(statSync('public/images/hero/team-medals.webp').size).toBeLessThan(300_000)
+  it('keeps the hosted media lightweight', () => {
+    for (const [name, limit] of [
+      ['reel-1080p.mp4', 20_000_000],
+      ['reel-720p.mp4', 10_000_000],
+      ['poster.jpg', 300_000],
+    ] as const) {
+      const path = 'public' + HERO_VIDEO_BASE + '/' + name
+      expect(existsSync(path)).toBe(true)
+      expect(statSync(path).size).toBeLessThanOrEqual(limit)
+    }
   })
 })

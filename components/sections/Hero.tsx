@@ -2,158 +2,214 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { useMemo, useState, useEffect } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { Pause, Play, Volume2, VolumeX } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import AnimatedWord from '@/components/ui/AnimatedWord'
-import { nearbySlideIndices } from '@/lib/opt-image'
+import { HERO_VIDEO_BASE } from '@/lib/hero-video'
 
-// Stacked layout (photo first, copy below) on all screens. No zoom: photos shown whole.
-const HERO_ZOOM = 1.0
+const poster = HERO_VIDEO_BASE + '/poster.jpg'
+const MOBILE_QUERY = '(max-width: 767px), (max-height: 500px) and (pointer: coarse)'
 
-// Homepage carousel trimmed 10 Nov 2026 to the live-site positions Anthoni asked to keep.
-// Live order was 35 slides (photos + two inserted ads). Kept display positions:
-// 1, 2, 3, 4 (Book a Trial ad), 5, 7, 8, 18, 19, 22, 23 and 35 (last).
-// Image files for removed slides are left in public/; only this list changed.
-const photos = [
-  // Added 20 Nov 2026 as the lead slide. Faces sit in the upper-middle of the photo, so keep the crop high (16:9 desktop trims top/bottom).
-  { src: '/images/hero/team-medals.webp',   alt: 'Forza Karate students celebrating with medals and trophies', position: '50% 30%' },
-  { src: '/hero.webp',                      alt: 'Forza Karate Club members',          position: '50% 30%' }, // live 1
-  { src: '/hero2.webp',                     alt: 'Forza Karate Club competition squad', position: '50% 30%' }, // live 2
-  { src: '/hero4.jpg',                      alt: 'Forza Karate Club training hall',    position: '50% 35%' }, // live 3
-  { src: '/hero5.jpg',                      alt: 'Forza Karate Club competition victory', position: '50% 30%' }, // live 5
-  { src: '/hero7.jpg',                      alt: 'Forza Karate Club',                  position: '50% 30%' }, // live 7
-  { src: '/hero18.jpg',                     alt: 'Forza Karate Club young student',    position: '50% 30%' }, // live 8
-  { src: '/team/team-group.jpg',            alt: 'Forza Karate squad group',           position: '50% 30%' }, // live 18
-  { src: '/team/team-competition-01.jpg',   alt: 'Forza Karate competition',           position: '50% 30%' }, // live 19
-  { src: '/hero20.jpg',                     alt: 'Forza Karate',                       position: '50% 30%' }, // live 22
-  { src: '/hero21.jpg',                     alt: 'Forza Karate',                       position: '50% 30%' }, // live 23
-  { src: '/hero38.jpg',                     alt: 'Forza Karate Club group',            position: '50% 30%' }, // live 35 (last)
-]
-
-type Slide =
-  | { kind: 'photo'; key: string; src: string; alt: string; position?: string }
-  | { kind: 'ad'; key: string; href: string; eyebrow: string; title: string; sub: string; cta: string; img: string }
-
-const adTrial: Slide = { kind: 'ad', key: 'ad-trial', href: '/trial-class', eyebrow: 'Forza Karate Club', title: 'Beginners welcome — click here for a trial', sub: 'New to karate? All ages, no experience needed.', cta: 'Book a Trial', img: '/hero-ad-trial.webp' } // live 4
-
-const photoSlides: Slide[] = photos.map((p, i) => ({ kind: 'photo', key: p.src, src: p.src, alt: p.alt, ...(i === 0 ? { position: p.position } : {}) }))
-// Display order: team-medals lead slide, then live 1–3, trial ad, then 5, 7, 8, 18, 19, 22, 23, 35.
-const slides: Slide[] = [...photoSlides.slice(0, 4), adTrial, ...photoSlides.slice(4)]
-
-const HERO_SIZES = '(max-width: 1280px) 100vw, 1280px'
+type VideoMode = 'pending' | 'poster' | 'mobile' | 'desktop'
 
 export default function Hero() {
-  const [current, setCurrent] = useState(0)
-  const mounted = useMemo(() => nearbySlideIndices(current, slides.length), [current])
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const heroRef = useRef<HTMLDivElement>(null)
+  const [mode, setMode] = useState<VideoMode>('pending')
+  const [playing, setPlaying] = useState(false)
+  const [started, setStarted] = useState(false)
+  const [sound, setSound] = useState(false)
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrent((i) => (i + 1) % slides.length)
-    }, 3000)
-    return () => clearInterval(interval)
-  }, [current])
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const mobile = window.matchMedia(MOBILE_QUERY)
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+
+    function update() {
+      if (reduced.matches || connection?.saveData) {
+        setMode('poster')
+      } else {
+        setMode(mobile.matches ? 'mobile' : 'desktop')
+      }
+      setStarted(false)
+      setPlaying(false)
+      setSound(false)
+    }
+
+    update()
+    reduced.addEventListener('change', update)
+    mobile.addEventListener('change', update)
+    return () => {
+      reduced.removeEventListener('change', update)
+      mobile.removeEventListener('change', update)
+    }
+  }, [])
+
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video || mode === 'pending' || mode === 'poster') return
+    video.defaultMuted = true
+    video.muted = true
+    video.play().catch(() => {
+      // Autoplay can be blocked by the browser; the poster and play button remain.
+      setPlaying(false)
+    })
+  }, [mode])
+
+  useEffect(() => {
+    const hero = heroRef.current
+    const header = document.querySelector<HTMLElement>('body > header, body header')
+    if (!hero || !header) return
+    const update = () => {
+      hero.style.setProperty('--video-hero-header', header.getBoundingClientRect().height + 'px')
+    }
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(header)
+    return () => observer.disconnect()
+  }, [])
+
+  function toggleSound(event: MouseEvent<HTMLButtonElement>) {
+    const video = event.currentTarget.closest('[data-testid="video-hero"]')?.querySelector('video')
+    if (!video) return
+    const next = video.muted
+    video.muted = !next
+    setSound(next)
+    if (next) {
+      // Avoid playing the site's background music over the highlight reel.
+      document.querySelectorAll('audio').forEach((audio) => {
+        if (!audio.paused) {
+          const pause = document.querySelector<HTMLButtonElement>('button[aria-label="Pause music"]')
+          if (pause) pause.click()
+          else audio.pause()
+        }
+      })
+    }
+    if (next && video.paused) {
+      video.play().catch(() => setPlaying(false))
+    }
+  }
+
+  function togglePlayback() {
+    const video = videoRef.current
+    if (!video) return
+    if (video.paused) video.play().catch(() => setPlaying(false))
+    else video.pause()
+  }
+
+  const showVideo = (mode === 'mobile' || mode === 'desktop') && !failed
 
   return (
     <section className="bg-white overflow-hidden">
-      {/* ── Photo first (all screens), shown whole: object-contain, no zoom ── */}
-      <div className="mx-auto w-full max-w-[1280px] md:px-6 md:pt-6">
-        <div className="relative w-full aspect-[4/3] md:aspect-video bg-white overflow-hidden md:rounded-2xl">
-          {slides.map((slide, i) => {
-            if (!mounted.has(i)) return null
-            const visible = i === current
-            const frame = {
-              opacity: visible ? 1 : 0,
-              zIndex: visible ? 2 : 1,
-              pointerEvents: (visible ? 'auto' : 'none') as 'auto' | 'none',
-              transition: 'opacity 0.8s ease-in-out',
-            }
-            return slide.kind === 'photo' ? (
-              <Image
-                key={slide.key}
-                src={slide.src}
-                alt={slide.alt}
-                fill
-                sizes={HERO_SIZES}
-                priority={i === 0}
-                aria-hidden={!visible}
-                style={{
-                  objectFit: 'cover',
-                  objectPosition: slide.position ?? '50% 40%',
-                  transform: `scale(${HERO_ZOOM})`,
-                  ...frame,
-                  pointerEvents: 'none',
-                  zIndex: visible ? 2 : 1,
-                }}
-              />
-            ) : (
-              <Link
-                key={slide.key}
-                href={slide.href}
-                aria-label={`${slide.title} — ${slide.cta}`}
-                aria-hidden={!visible}
-                tabIndex={visible ? 0 : -1}
-                className="absolute inset-0 block bg-[#111111]"
-                style={{ ...frame, zIndex: visible ? 3 : 0, cursor: 'pointer' }}
-              >
-                <Image
-                  src={slide.img}
-                  alt={`${slide.title} — ${slide.cta}`}
-                  fill
-                  sizes={HERO_SIZES}
-                  className="object-cover pointer-events-none"
-                  draggable={false}
-                />
-              </Link>
-            )
-          })}
-        </div>
-        {/* Carousel controls under the image */}
-        <div className="flex flex-wrap justify-center gap-1.5 py-3 px-4" aria-label="Choose photo">
-          {slides.map((slide, i) => (
-            <button
-              key={slide.key}
-              type="button"
-              onClick={() => setCurrent(i)}
-              aria-label={slide.kind === 'ad' ? `Show ${slide.cta} slide` : `Show slide ${i + 1}`}
-              aria-current={i === current}
-              className={`h-2 rounded-full transition-all ${i === current ? 'w-6 bg-[#C41230]' : 'w-2 bg-black/20 hover:bg-black/40'}`}
+      <div ref={heroRef} className="video-hero relative isolate w-full bg-[#111111] overflow-hidden" data-testid="video-hero">
+        <Image
+          src={poster}
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center"
+          data-testid="hero-poster"
+        />
+        {showVideo && (
+          <video
+            key={mode}
+            ref={videoRef}
+            className="video-hero-media absolute inset-0 h-full w-full object-cover object-center"
+            style={{ opacity: started ? 1 : 0 }}
+            poster={poster}
+            autoPlay
+            muted={!sound}
+            loop
+            playsInline
+            preload="metadata"
+            disablePictureInPicture
+            aria-label="Forza Karate Club highlight reel"
+            onPlaying={() => {
+              setStarted(true)
+              setPlaying(true)
+            }}
+            onPause={() => setPlaying(false)}
+            onError={() => {
+              setFailed(true)
+              setPlaying(false)
+            }}
+          >
+            <source
+              src={HERO_VIDEO_BASE + (mode === 'mobile' ? '/reel-720p.mp4' : '/reel-1080p.mp4')}
+              media={mode === 'mobile' ? MOBILE_QUERY : '(min-width: 768px)'}
+              type="video/mp4"
+              onError={() => {
+                setFailed(true)
+                setPlaying(false)
+              }}
             />
-          ))}
+          </video>
+        )}
+
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/55 to-black/15" />
+
+        {showVideo && (
+          <div className="video-hero-controls absolute right-4 md:right-8 z-20 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={togglePlayback}
+              aria-label={playing ? 'Pause video' : 'Play video'}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-black/60 text-white hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-white"
+            >
+              {playing ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}
+            </button>
+            <button
+              type="button"
+              onClick={toggleSound}
+              aria-pressed={sound}
+              aria-label={sound ? 'Turn sound off' : 'Turn sound on'}
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-white/30 bg-black/60 px-4 text-sm font-medium text-white hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-white"
+            >
+              {sound ? <Volume2 className="h-4 w-4" aria-hidden /> : <VolumeX className="h-4 w-4" aria-hidden />}
+              {sound ? 'Sound on' : 'Sound off'}
+            </button>
+          </div>
+        )}
+
+        <div className="video-hero-content relative z-10 mx-auto flex h-full w-full max-w-[1280px] flex-col justify-end px-5 md:px-8">
+          <div className="max-w-2xl lg:max-w-4xl text-white">
+            <div className="flex items-center gap-2 mb-4">
+              <div className="w-8 h-0.5 bg-[#ef4444]" />
+              <span className="text-sm font-medium uppercase tracking-wider">Forza Karate Club</span>
+            </div>
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold leading-[1.1] tracking-tight mb-4 md:mb-5 drop-shadow">
+              This is where<br />our students{' '}<AnimatedWord light />
+            </h1>
+            <p className="max-w-xl text-sm sm:text-base md:text-lg text-white/95 leading-relaxed mb-5 md:mb-6">
+              Traditional Wado Ryu karate for all ages. Two dojos across Essex — Rayleigh and Upminster.
+              <span className="hidden md:inline"> Term-time classes, real progression, and a community that lasts.</span>
+            </p>
+            <Link
+              href="/trial-class"
+              data-testid="hero-trial"
+              className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#C41230] px-7 py-3 text-base font-semibold text-white shadow-lg hover:bg-[#a30f28] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              Book your £10 trial
+            </Link>
+          </div>
         </div>
       </div>
 
-      {/* ── Copy + CTAs underneath ── */}
-      <div className="mx-auto w-full max-w-[1280px] px-5 md:px-6 pt-4 pb-12 md:pb-16">
-        <div className="flex flex-col md:flex-row md:items-center gap-8 md:gap-10">
-          <div className="md:flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-4">
-            <div className="w-8 h-0.5 bg-[#C41230]" />
-            <span className="text-sm font-medium text-[#C41230] uppercase tracking-wider">Forza Karate Club</span>
-          </div>
-          <h1 className="text-4xl md:text-6xl font-bold text-[#111111] leading-[1.1] tracking-tight mb-4 md:mb-6">
-            This is where<br />our students{' '}<AnimatedWord />
-          </h1>
-          <p className="text-base md:text-lg text-gray-600 leading-relaxed">
-            Traditional Wado Ryu karate for all ages. Two dojos across Essex — Rayleigh and Upminster.
-            <span className="hidden md:inline"> Term-time classes, real progression, and a community that lasts.</span>
-          </p>
-          </div>
-          {/* 2×2 CTA grid: below copy on mobile, to the right of the rotating text on tablet/desktop */}
-          <div className="grid grid-cols-2 gap-3 w-full md:w-[22rem] lg:w-[26rem] md:flex-shrink-0">
-            <Button asChild size="lg" className="w-full justify-center bg-[#C41230] hover:bg-[#a30f28] text-white">
-              <Link href="/trial-class">Book a £10 Trial</Link>
-            </Button>
-            <Button asChild size="lg" className="w-full justify-center bg-white text-[#C41230] hover:bg-gray-50 border-2 border-[#C41230]">
-              <Link href="/join">Join Now</Link>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="w-full justify-center">
-              <Link href="/classes">View Classes</Link>
-            </Button>
-            <Link href="/safeguarding" className="inline-flex items-center justify-center gap-2 px-4 h-12 rounded-2xl border border-black/12 bg-white hover:border-black/25 transition-colors text-sm font-medium">
-              <Image src="/safeguarding-code-logo.webp" alt="Safeguarding Code" width={28} height={28} className="w-7 h-7 object-contain flex-shrink-0" />
-              <span className="text-[#111111] leading-tight">Safeguarding Code</span>
-            </Link>
-          </div>
+      <div className="mx-auto w-full max-w-[1280px] px-5 md:px-6 py-5">
+        <div className="grid grid-cols-2 gap-3 md:flex md:flex-wrap">
+          <Button asChild size="lg" className="w-full md:w-auto justify-center bg-white text-[#C41230] hover:bg-gray-50 border-2 border-[#C41230]">
+            <Link href="/join">Join Now</Link>
+          </Button>
+          <Button asChild size="lg" variant="outline" className="w-full md:w-auto justify-center">
+            <Link href="/classes">View Classes</Link>
+          </Button>
+          <Link href="/safeguarding" className="col-span-2 inline-flex items-center justify-center gap-2 px-4 h-12 rounded-full border border-black/12 bg-white hover:border-black/25 transition-colors text-sm font-medium">
+            <Image src="/safeguarding-code-logo.webp" alt="Safeguarding Code" width={28} height={28} className="w-7 h-7 object-contain flex-shrink-0" />
+            <span className="text-[#111111] leading-tight">Safeguarding Code</span>
+          </Link>
         </div>
       </div>
     </section>
