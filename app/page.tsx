@@ -5,7 +5,6 @@ import Image from 'next/image'
 import Hero from '@/components/sections/Hero'
 import StatsBand from '@/components/sections/StatsBand'
 import ClassCard from '@/components/sections/ClassCard'
-import BeltJourney from '@/components/sections/BeltJourney'
 import { Button } from '@/components/ui/Button'
 import { ArrowRight, Shield, Heart, Zap, Users } from 'lucide-react'
 import { formatDate, cardThumbnail } from '@/lib/news'
@@ -91,8 +90,6 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-
-      <BeltJourney />
 
       {/* Why Karate teaser */}
       <section className="bg-white py-20 px-4 sm:px-6 lg:px-8">
