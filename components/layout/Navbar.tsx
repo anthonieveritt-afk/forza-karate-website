@@ -22,6 +22,8 @@ const dropdownLinkClass =
 const mobileLinkClass = 'block text-sm font-medium text-gray-600 hover:text-[#dc2626] py-1.5 transition-colors'
 const mobileHeadingClass = 'text-xs font-semibold text-gray-400 uppercase tracking-wider py-2'
 
+import FederationLogos from '@/components/layout/FederationLogos'
+
 type MenuId = 'find-a-class' | 'about' | 'events' | 'members' | 'contact'
 
 export default function Navbar() {
@@ -137,6 +139,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 bg-white border-b border-black/8">
+      <FederationLogos />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div ref={navRef} className="flex items-center justify-between py-1 gap-3">
           <Link href="/" className="flex items-center shrink-0">
