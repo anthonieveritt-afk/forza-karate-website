@@ -13,9 +13,9 @@ export default function FederationLogos({ inDrawer = false }: { inDrawer?: boole
       data-testid={inDrawer ? 'federation-logos-drawer' : 'federation-logos'}
       className={inDrawer
         ? 'md:hidden border-b border-black/8 pb-3'
-        : 'hidden md:flex shrink-0 items-center ml-8 lg:ml-10 pl-8 lg:pl-10 border-l border-black/20'}
+        : 'hidden md:flex shrink-0 items-center ml-8 lg:ml-10 pl-8 lg:pl-10 border-l border-black/20 xl:order-3 xl:ml-0 xl:pl-0 xl:border-l-0'}
     >
-      <ul className={inDrawer ? 'flex items-center justify-between gap-2 sm:gap-3' : 'flex items-center gap-2'}>
+      <ul className={inDrawer ? 'flex items-center justify-between gap-2 sm:gap-3' : 'flex items-center gap-2 xl:gap-[clamp(6px,_calc(3.75vw_-_42px),_12px)]'}>
         {federations.map((f) => (
           <li key={f.id} className="flex items-center shrink-0">
             <a
@@ -32,7 +32,7 @@ export default function FederationLogos({ inDrawer = false }: { inDrawer?: boole
                 alt={`${f.name} logo`}
                 width={f.width}
                 height={f.height}
-                className={inDrawer ? 'h-8 min-[360px]:h-9 w-auto object-contain' : 'h-[34px] lg:h-14 xl:h-[42px] w-auto object-contain'}
+                className={inDrawer ? 'h-8 min-[360px]:h-9 w-auto object-contain' : 'h-[34px] lg:h-14 xl:h-[clamp(36px,_calc(6.25vw_-_44px),_46px)] w-auto object-contain'}
               />
             </a>
           </li>
