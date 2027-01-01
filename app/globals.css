@@ -133,6 +133,10 @@ body {
 @media (min-width: 768px) {
   .video-hero-content {
     padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 88px);
+  }
+}
+
+
 /* Mobile navigation: the drawer covers the page and scrolls independently. */
 @media (max-width: 1279.98px) {
   html[data-mobile-menu-open='true'] .site-header {
