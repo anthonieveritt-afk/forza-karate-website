@@ -42,9 +42,6 @@ const sessions = [
   { value: '2026-12-20-chingford-kum',     label: 'Sun 20th Dec — Chingford — Kumite (12 & below) 2:00pm' },
 ]
 
-const PROVISIONAL_NOTE =
-  'Session details are provisional and will be confirmed once the booking link is available.'
-
 function todayUk(): string {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' })
 }
@@ -78,11 +75,11 @@ export default async function PrepTrainingRegPage() {
               </li>
               <li className="text-sm text-[#111111]">
                 Sunday 10th January 2027 (Rayleigh) 11:00am start
-                <span className="mt-0.5 block text-gray-500">{PROVISIONAL_NOTE}</span>
+                <span className="mt-0.5 block text-gray-500"><a href="https://murgia.co.uk/f/preparation-training-2026-e7d7" target="_blank" rel="noopener noreferrer" className="text-[#dc2626] underline">Register for Kata and Kumite preparation training</a></span>
               </li>
               <li className="text-sm text-[#111111]">
-                Sunday 14th February 2027 (Chingford) 11:00am start
-                <span className="mt-0.5 block text-gray-500">{PROVISIONAL_NOTE}</span>
+                Sunday 14th February 2027 (Chigwell) 11:00am start
+                <span className="mt-0.5 block text-gray-500"><a href="https://murgia.co.uk/f/preparation-training-2026-e7d7" target="_blank" rel="noopener noreferrer" className="text-[#dc2626] underline">Register for Kata and Kumite preparation training</a></span>
               </li>
             </ul>
           </div>

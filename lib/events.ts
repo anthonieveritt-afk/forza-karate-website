@@ -20,7 +20,7 @@ export const EVENTS: ClubEvent[] = [
   { id: 'orleans-sel',  title: 'Orleans Jeunes — Training & Selections',        date: '2026-01-23', venue: 'Chigwell, Essex',                                      category: 'Coaching',   eligibility: 'Open to all squad' },
   { id: 'sc-jan',       title: 'Saturday Super Champs',                        date: '2026-01-10', time: '2:00pm',  venue: 'Rayleigh',                             category: 'Super Champs', registrationHref: 'https://f8s.co/26cd' },
   { id: 'para-jan',     title: 'Para Karate — Inclusive Session',               date: '2026-01-10', time: '2:00pm',  venue: 'Rayleigh',                             category: 'Para Karate', registrationHref: 'https://formsmarts.com/form/2fhs', notes: 'Open to all with additional needs, learning difficulties & disabilities' },
-  { id: 'kata-jan',     title: 'Kata Coaching',                                date: '2026-01-10', time: '3:00pm',  venue: 'Rayleigh',                             category: 'Coaching',   eligibility: 'All ages', registrationHref: 'https://f8s.co/21zc' },
+  { id: 'kata-jan',     title: 'Kata Coaching',                                date: '2026-01-10', time: '3:00pm',  venue: 'Rayleigh',                             category: 'Coaching',   eligibility: 'All ages', registrationHref: 'https://murgia.co.uk/f/preparation-training-2026-e7d7' },
   { id: 'kum-u12-jan',  title: 'Kumite Coaching',                              date: '2026-01-11', time: '11:00am', venue: 'Rayleigh',                             category: 'Coaching',   eligibility: '12 years & below' },
   { id: 'kum-s-jan',    title: 'Kumite Coaching',                              date: '2026-01-11', time: '1:00pm',  venue: 'Rayleigh',                             category: 'Coaching',   eligibility: '13 years+' },
 
@@ -122,10 +122,14 @@ export const EVENTS: ClubEvent[] = [
   { id: 'kum-dec',      title: 'Kumite Training Preparation',                  date: '2026-12-20', time: '2:00pm',  venue: 'Chingford',                            category: 'Coaching',   eligibility: '12 years & below', registrationHref: '/members/events/prep-training' },
 
   // ── JANUARY 2027 ──
-  { id: 'kum-u12-jan-2027', title: 'Kumite Training Preparation', date: '2027-01-10', time: '11:00am', venue: 'Rayleigh',  category: 'Coaching', eligibility: '12 years & below', notes: 'Session details are provisional and will be confirmed once the booking link is available.' },
+  { id: 'kata-jan-2027', title: 'Kata Training Preparation', date: '2027-01-09', time: '3:00pm', venue: 'Rayleigh Primary School, Love Lane, Rayleigh, SS6 7DD', category: 'Coaching', eligibility: 'All ages', notes: 'Two-hour session.', registrationHref: 'https://murgia.co.uk/f/preparation-training-2026-e7d7' },
+  { id: 'kum-u12-jan-2027', title: 'Kumite Training Preparation', date: '2027-01-10', time: '11:00am', venue: 'Rayleigh Primary School, Love Lane, Rayleigh, SS6 7DD', category: 'Coaching', eligibility: '12 years & below', notes: 'Two-hour session.', registrationHref: 'https://murgia.co.uk/f/preparation-training-2026-e7d7' },
+  { id: 'kum-s-jan-2027', title: 'Kumite Training Preparation', date: '2027-01-10', time: '1:00pm', venue: 'Rayleigh Primary School, Love Lane, Rayleigh, SS6 7DD', category: 'Coaching', eligibility: '13 years+', notes: 'Two-hour session.', registrationHref: 'https://murgia.co.uk/f/preparation-training-2026-e7d7' },
 
   // ── FEBRUARY 2027 ──
-  { id: 'kum-u12-feb-2027', title: 'Kumite Training Preparation', date: '2027-02-14', time: '11:00am', venue: 'Chingford', category: 'Coaching', eligibility: '12 years & below', notes: 'Session details are provisional and will be confirmed once the booking link is available.' },
+  { id: 'kata-feb-2027', title: 'Kata Training Preparation', date: '2027-02-06', time: '3:00pm', venue: 'Chigwell', category: 'Coaching', eligibility: 'All ages', notes: 'Two-hour session.', registrationHref: 'https://murgia.co.uk/f/preparation-training-2026-e7d7' },
+  { id: 'kum-u12-feb-2027', title: 'Kumite Training Preparation', date: '2027-02-14', time: '11:00am', venue: 'Chigwell', category: 'Coaching', eligibility: '12 years & below', notes: 'Two-hour session.', registrationHref: 'https://murgia.co.uk/f/preparation-training-2026-e7d7' },
+  { id: 'kum-s-feb-2027', title: 'Kumite Training Preparation', date: '2027-02-14', time: '1:00pm', venue: 'Chigwell', category: 'Coaching', eligibility: '13 years+', notes: 'Two-hour session.', registrationHref: 'https://murgia.co.uk/f/preparation-training-2026-e7d7' },
 ]
 
 
