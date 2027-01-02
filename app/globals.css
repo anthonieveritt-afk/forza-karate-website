@@ -99,6 +99,37 @@ body {
   padding-top: calc(var(--video-hero-header) + 76px);
   padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 80px);
 }
+/* Desktop landscape: retain the reel's top-right captions, logo and end card.
+   Keep playback controls above the music player at the bottom right. */
+@media (min-width: 769px) and (orientation: landscape) {
+  .video-hero.video-hero .video-hero-frame img,
+  .video-hero.video-hero .video-hero-frame .video-hero-media {
+    object-position: right top;
+    /* On shorter screens, move captions and logos below the site header.
+       Any space left above the video remains hidden behind that header. */
+    transform: translateY(clamp(0px, calc(var(--video-hero-header) + 16px - max(11.48vh, 6.4575vw)), var(--video-hero-header)));
+    transform: translateY(clamp(0px, calc(var(--video-hero-header) + 16px - max(11.48dvh, 6.4575vw)), var(--video-hero-header)));
+  }
+
+  .video-hero.video-hero .video-hero-controls {
+    top: auto;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 138px);
+  }
+}
+
+@media (min-width: 769px) and (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .video-hero.video-hero .video-hero-frame img,
+  .video-hero.video-hero .video-hero-frame .video-hero-media {
+    object-position: center;
+    transform: none;
+  }
+
+  .video-hero.video-hero .video-hero-controls {
+    top: calc(var(--video-hero-header) + 16px);
+    bottom: auto;
+  }
+}
+
 @media (min-width: 768px) {
   .video-hero-content {
     padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 88px);
