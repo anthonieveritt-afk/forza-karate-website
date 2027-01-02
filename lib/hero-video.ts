@@ -1,1 +1,1 @@
-export const HERO_VIDEO_BASE = '/video/homepage/v5'
+export const HERO_VIDEO_BASE = '/video/homepage/v6'
