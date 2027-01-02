@@ -205,3 +205,124 @@ body {
     font-size: 40px;
   }
 }
+
+
+/* Homepage hero actions share one row on wide screens. */
+.video-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+}
+.video-hero-content a.video-hero-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 22px;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color .15s, border-color .15s;
+}
+.video-hero-content a.video-hero-action-primary {
+  background-color: #C41230;
+  border-color: #C41230;
+  color: #ffffff;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / .1), 0 4px 6px -4px rgb(0 0 0 / .1);
+}
+.video-hero-content a.video-hero-action-primary:hover {
+  background-color: #a30f28;
+  border-color: #a30f28;
+}
+.video-hero-content a.video-hero-action-secondary {
+  background-color: rgb(17 17 17 / .45);
+  border-color: rgb(255 255 255 / .8);
+  color: #ffffff;
+  backdrop-filter: blur(6px);
+}
+.video-hero-content a.video-hero-action-secondary:hover {
+  background-color: #ffffff;
+  border-color: #ffffff;
+  color: #111111;
+}
+.video-hero-content a.video-hero-action:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+@media (min-width: 1024px) and (orientation: landscape) {
+  .video-hero-content > div {
+    max-width: none;
+  }
+  .video-hero-actions {
+    flex-wrap: nowrap;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1279px) and (orientation: landscape) {
+  .video-hero-actions {
+    gap: 8px;
+  }
+  .video-hero-content a.video-hero-action {
+    padding-left: 14px;
+    padding-right: 14px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 639px) {
+  .video-hero-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .video-hero-content a.video-hero-action {
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 14px;
+    white-space: normal;
+  }
+  .video-hero-actions a.video-hero-action-primary {
+    grid-column: 1 / -1;
+  }
+  /* Join Now and View Classes share a row; Safeguarding Code gets its own. */
+  .video-hero-actions a:last-child {
+    grid-column: 1 / -1;
+  }
+  .video-hero .video-hero-content {
+    padding-bottom: 12px;
+  }
+}
+
+
+/* Keep desktop and tablet hero actions in one aligned row, in either orientation. */
+@media (min-width: 640px) {
+  .video-hero .video-hero-content > div {
+    max-width: none;
+  }
+  .video-hero-actions {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+  .video-hero-content a.video-hero-action {
+    flex: 0 0 auto;
+    height: 48px;
+    white-space: nowrap;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .video-hero-actions {
+    gap: 8px;
+  }
+  .video-hero-content a.video-hero-action {
+    padding-left: 12px;
+    padding-right: 12px;
+    font-size: 14px;
+    gap: 6px;
+  }
+}
