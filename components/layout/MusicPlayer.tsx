@@ -163,6 +163,7 @@ export default function MusicPlayer() {
       <audio ref={audioRef} preload="none" />
 
       <div
+        data-music-player
         style={heroTop !== null ? { top: Math.max(8, heroTop - 32), bottom: 'auto' } : undefined}
         className={`
           fixed bottom-[4.5rem] right-3 sm:bottom-[5.75rem] sm:right-6 z-50
@@ -176,6 +177,7 @@ export default function MusicPlayer() {
       </div>
 
       <div
+        data-music-player
         ref={playerRef}
         style={heroTop !== null ? { top: heroTop, bottom: 'auto' } : undefined}
         className={`
