@@ -57,7 +57,7 @@ describe('mobile menu accordion', () => {
     expect(mobile).toContain('<Link key={heading + \'-\' + link.href} href={link.href} className={mobileLinkClass} onClick={onNavigate}>')
     expect(mobile.match(/onNavigate=\{navigateMobile\}/g)).toHaveLength(5)
     expect(navbar).toContain('if (previousPath.current !== pathname)')
-    expect(navbar).toContain('<Link href="/" className="flex items-center shrink-0" onClick={drawerOpen ? navigateMobile : undefined}>')
+    expect(navbar).toContain('<Link href="/" className="flex items-center shrink-0 xl:order-1 xl:-mr-[9px]" onClick={drawerOpen ? navigateMobile : undefined}>')
     expect(mobile).not.toMatch(/free trial|Club Honbu/i)
   })
 
@@ -72,6 +72,14 @@ describe('mobile menu accordion', () => {
     expect(navbar).toContain('body.style.position = saved.position')
     expect(navbar).toContain('body.style.overflow = saved.overflow')
     expect(navbar).toContain("window.matchMedia('(min-width: 1280px)')")
-    expect(navbar).toContain('hidden xl:flex items-center gap-6 flex-nowrap')
+    expect(navbar).toContain('hidden xl:flex items-center xl:order-2 xl:justify-center xl:px-6 xl:gap-[clamp(24px,_calc(4.6875vw_-_36px),_36px)] flex-nowrap')
   })
+  it('shows federation logos at the top of the phone menu and sizes the drawer below the whole header', () => {
+    expect(mobile).toContain('<FederationLogos inDrawer />')
+    expect(mobile.indexOf('<FederationLogos inDrawer />')).toBeLessThan(mobile.indexOf('<MobileGroup'))
+    expect(navbar).toContain("const headerElement = bar?.closest('header')")
+    expect(navbar).toContain('panel.getBoundingClientRect().top - headerElement.getBoundingClientRect().top')
+    expect(navbar).toContain('<FederationLogos />')
+  })
+
 })
