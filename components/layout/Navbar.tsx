@@ -139,10 +139,10 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 bg-white border-b border-black/8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div ref={navRef} className="flex items-center justify-between py-1 gap-3">
-          <div className="flex items-center shrink-0">
-            <Link href="/" className="flex items-center shrink-0">
+      <div className="max-w-7xl xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-[clamp(20px,_calc(7.5vw_-_76px),_32px)]">
+        <div ref={navRef} className="flex items-center justify-between py-1 gap-3 xl:grid xl:grid-cols-[auto_minmax(max-content,1fr)_auto_auto] xl:gap-0">
+          <div className="flex items-center shrink-0 xl:contents">
+            <Link href="/" className="flex items-center shrink-0 xl:order-1 xl:-mr-[9px]">
               <Image
                 src="/forza-logo.webp"
                 alt="Forza Karate Club"
@@ -155,7 +155,7 @@ export default function Navbar() {
             <FederationLogos />
           </div>
 
-          <nav className="hidden xl:flex items-center gap-4 2xl:gap-6 flex-nowrap" aria-label="Main">
+          <nav className="hidden xl:flex items-center xl:order-2 xl:justify-center xl:px-6 xl:gap-[clamp(24px,_calc(4.6875vw_-_36px),_36px)] flex-nowrap" aria-label="Main">
             <Dropdown id="find-a-class" label="Find a Class" links={headerFindAClassLinks} widthClass="w-56" />
             <Dropdown id="about" label="About Forza" links={headerAboutLinks} />
             <Dropdown id="events" label="Events" links={headerEventsLinks} widthClass="w-64" />
@@ -163,7 +163,7 @@ export default function Navbar() {
             <Dropdown id="contact" label="Contact" links={headerContactLinks} widthClass="w-44" />
           </nav>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 shrink-0 xl:order-4 xl:ml-[clamp(32px,_calc(5vw_-_32px),_40px)]">
             {trialButton}
             <button
               type="button"

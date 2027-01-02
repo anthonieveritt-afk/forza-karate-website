@@ -177,7 +177,7 @@ describe('Header uses the five-item menu plus a trial button', () => {
     expect(navbar).toContain('heading="Events"')
     expect(navbar).toContain('heading="Members"')
     expect(navbar).toContain('heading="Contact"')
-    expect(navbar).toContain('hidden xl:flex items-center gap-4 2xl:gap-6 flex-nowrap')
+    expect(navbar).toContain('hidden xl:flex items-center xl:order-2 xl:justify-center xl:px-6 xl:gap-[clamp(24px,_calc(4.6875vw_-_36px),_36px)] flex-nowrap')
     expect(navbar).toContain('xl:hidden border-t')
     expect(navbar).not.toMatch(/hidden md:flex/)
     expect(navbar).not.toMatch(/\bmd:hidden\b/)

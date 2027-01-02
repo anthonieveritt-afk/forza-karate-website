@@ -2,6 +2,7 @@ const federations = [
   { id: 'wkf', name: 'World Karate Federation', href: 'https://www.wkf.net/', width: 119, height: 160 },
   { id: 'ekf', name: 'European Karate Federation', href: 'https://www.europeankaratefederation.net/', width: 275, height: 160 },
   { id: 'bkf', name: 'British Karate Federation', href: 'https://britishkaratefederation.com/', width: 339, height: 160 },
+  { id: 'ekngb', name: 'English Karate National Governing Body', href: 'https://ekngb.co.uk', width: 109, height: 160 },
   { id: 'fka', name: 'Frontier Karate Association', href: 'https://www.frontierkarateassociation.co.uk', width: 160, height: 160 },
 ]
 
@@ -12,9 +13,9 @@ export default function FederationLogos({ inDrawer = false }: { inDrawer?: boole
       data-testid={inDrawer ? 'federation-logos-drawer' : 'federation-logos'}
       className={inDrawer
         ? 'md:hidden border-b border-black/8 pb-3'
-        : 'hidden md:flex shrink-0 items-center ml-4 lg:ml-5 pl-4 lg:pl-5 border-l border-black/20'}
+        : 'hidden md:flex shrink-0 items-center ml-8 lg:ml-10 pl-8 lg:pl-10 border-l border-black/20 xl:order-3 xl:ml-0 xl:pl-0 xl:border-l-0'}
     >
-      <ul className={inDrawer ? 'flex items-center justify-between gap-3' : 'flex items-center gap-2 lg:gap-3'}>
+      <ul className={inDrawer ? 'flex items-center justify-between gap-2 sm:gap-3' : 'flex items-center gap-2 xl:gap-[clamp(6px,_calc(3.75vw_-_42px),_12px)]'}>
         {federations.map((f) => (
           <li key={f.id} className="flex items-center shrink-0">
             <a
@@ -31,7 +32,7 @@ export default function FederationLogos({ inDrawer = false }: { inDrawer?: boole
                 alt={`${f.name} logo`}
                 width={f.width}
                 height={f.height}
-                className={inDrawer ? 'h-9 w-auto object-contain' : 'h-10 lg:h-14 xl:h-[50px] w-auto object-contain'}
+                className={inDrawer ? 'h-8 min-[360px]:h-9 w-auto object-contain' : 'h-[34px] lg:h-14 xl:h-[clamp(36px,_calc(6.25vw_-_44px),_46px)] w-auto object-contain'}
               />
             </a>
           </li>
