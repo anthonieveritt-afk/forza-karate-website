@@ -77,4 +77,16 @@ describe('homepage video hero', () => {
       expect(statSync(path).size).toBeLessThanOrEqual(limit)
     }
   })
+  it('keeps desktop and tablet actions aligned and moves the phone music player clear', () => {
+    const css = readFileSync('app/globals.css', 'utf8')
+    const aligned = css.slice(css.indexOf('/* Keep desktop and tablet hero actions'))
+    expect(aligned).toContain('@media (min-width: 640px)')
+    expect(aligned).toContain('flex-wrap: nowrap')
+    expect(aligned).toContain('align-items: center')
+    expect(aligned).toContain('height: 48px')
+    const music = readFileSync('components/layout/MusicPlayer.tsx', 'utf8')
+    expect(music).toContain('[data-testid="hero-actions"] a, .video-hero-controls button')
+    expect(music).toContain('ref={playerRef}')
+  })
+
 })

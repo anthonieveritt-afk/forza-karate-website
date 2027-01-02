@@ -299,3 +299,30 @@ body {
   }
 }
 
+
+/* Keep desktop and tablet hero actions in one aligned row, in either orientation. */
+@media (min-width: 640px) {
+  .video-hero .video-hero-content > div {
+    max-width: none;
+  }
+  .video-hero-actions {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+  .video-hero-content a.video-hero-action {
+    flex: 0 0 auto;
+    height: 48px;
+    white-space: nowrap;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .video-hero-actions {
+    gap: 8px;
+  }
+  .video-hero-content a.video-hero-action {
+    padding-left: 12px;
+    padding-right: 12px;
+    font-size: 14px;
+    gap: 6px;
+  }
+}

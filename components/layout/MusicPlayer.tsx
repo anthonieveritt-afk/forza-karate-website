@@ -18,6 +18,8 @@ export default function MusicPlayer() {
   const [visible, setVisible] = useState(false)
   const [showLabel, setShowLabel] = useState(false)
   const [loaded, setLoaded] = useState(false)
+  const playerRef = useRef<HTMLDivElement>(null)
+  const [heroTop, setHeroTop] = useState<number | null>(null)
   const audioRef = useRef<HTMLAudioElement>(null)
   const pathname = usePathname()
 
@@ -81,6 +83,77 @@ export default function MusicPlayer() {
     return () => audio.removeEventListener('ended', onEnd)
   }, [])
 
+  // On phones, move the floating player away from the homepage hero controls.
+  useEffect(() => {
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const player = playerRef.current
+      const actions = document.querySelector<HTMLElement>('[data-testid="hero-actions"]')
+      if (pathname !== '/' || window.innerWidth >= 768 || !player || !actions) {
+        setHeroTop(null)
+        return
+      }
+
+      const width = player.offsetWidth
+      const height = player.offsetHeight
+      const right = document.documentElement.clientWidth - (window.innerWidth >= 640 ? 24 : 12)
+      const left = right - width
+      const base = window.innerHeight - (window.innerWidth >= 640 ? 24 : 12) - height
+      const headerBottom = Math.max(0, document.querySelector('header')?.getBoundingClientRect().bottom ?? 0)
+      const obstacles = [...document.querySelectorAll<HTMLElement>(
+        '[data-testid="hero-actions"] a, .video-hero-controls button'
+      )].map(element => element.getBoundingClientRect())
+
+      const clear = (top: number) =>
+        top >= headerBottom &&
+        top + height <= window.innerHeight &&
+        !obstacles.some(rect =>
+          rect.width > 0 && rect.height > 0 &&
+          rect.bottom > headerBottom &&
+          left < rect.right + 8 && right > rect.left - 8 &&
+          top < rect.bottom + 8 && top + height > rect.top - 8
+        )
+
+      if (clear(base)) {
+        setHeroTop(null)
+        return
+      }
+
+      const video = document.querySelector('.video-hero-frame')?.getBoundingClientRect()
+      const candidates: number[] = []
+      if (video) candidates.push(video.bottom - height - 8)
+      for (const rect of [...obstacles].sort((a, b) => b.bottom - a.bottom)) {
+        candidates.push(rect.bottom + 9)
+      }
+      for (const rect of [...obstacles].sort((a, b) => a.top - b.top)) {
+        candidates.push(rect.top - height - 9)
+      }
+      candidates.push(headerBottom + 8)
+      const next = candidates.find(clear)
+      setHeroTop(next === undefined ? null : Math.round(next))
+    }
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    window.visualViewport?.addEventListener('resize', schedule)
+    const observer = new ResizeObserver(schedule)
+    const hero = document.querySelector('[data-testid="video-hero"]')
+    if (hero) observer.observe(hero)
+    if (playerRef.current) observer.observe(playerRef.current)
+    document.fonts?.ready.then(schedule)
+    return () => {
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      window.visualViewport?.removeEventListener('resize', schedule)
+      observer.disconnect()
+      if (frame) window.cancelAnimationFrame(frame)
+    }
+  }, [pathname])
+
   // Hide on the game page so it doesn't cover the game's touch controls
   if (pathname?.startsWith('/dojo-dash')) return null
 
@@ -90,6 +163,7 @@ export default function MusicPlayer() {
       <audio ref={audioRef} preload="none" />
 
       <div
+        style={heroTop !== null ? { top: Math.max(8, heroTop - 32), bottom: 'auto' } : undefined}
         className={`
           fixed bottom-[4.5rem] right-3 sm:bottom-[5.75rem] sm:right-6 z-50
           bg-[#111111] text-white text-xs font-medium
@@ -102,6 +176,8 @@ export default function MusicPlayer() {
       </div>
 
       <div
+        ref={playerRef}
+        style={heroTop !== null ? { top: heroTop, bottom: 'auto' } : undefined}
         className={`
           fixed bottom-3 right-3 sm:bottom-6 sm:right-6 z-50
           flex flex-nowrap items-center gap-1.5 sm:gap-2 isolate p-1 rounded-full bg-[#111111] border border-white/10 shadow-lg shadow-black/40
